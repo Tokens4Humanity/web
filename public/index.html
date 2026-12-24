@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="globe.svg?v=2">
   <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="page.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="page.js?v=4"></script>
 </head>
 <body id="top">
 <a class="skip" href="#idea">Skip to the manifesto</a>
@@ -46,10 +46,16 @@
     <img class="scene" src="nile.webp" width="1962" height="801" alt="Ink drawing of the pyramids at Giza, a sailboat on the Nile and a terracotta sun." fetchpriority="high">
   </div>
   <section id="contributors" aria-labelledby="credits-title">
-    <h2 id="credits-title">Contributors</h2>
+    <div class="credit-heading">
+      <h2 id="credits-title">Contributors</h2>
+      <div class="credit-controls" hidden>
+        <button type="button" aria-controls="people" aria-label="Previous contributors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <button type="button" aria-controls="people" aria-label="Next contributors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        <span role="status"></span>
+      </div>
+    </div>
     <div class="credits">
-      <ul id="people" aria-label="Latest contributions"></ul>
-      <button type="button" aria-expanded="false" aria-controls="people" hidden>Show all contributors</button>
+      <div id="people" role="group" aria-label="Latest merged pull requests"></div>
       <p class="credit-fallback"><a href="https://github.com/Tokens4Humanity/project-giza/blob/main/CONTRIBUTORS.md">Project Giza credits</a> · <a href="https://github.com/Tokens4Humanity/geowatch/blob/main/CONTRIBUTORS.md">Geowatch credits</a></p>
     </div>
   </section>

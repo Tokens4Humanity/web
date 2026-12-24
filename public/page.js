@@ -15,7 +15,6 @@ highlight();
 
 async function showContributors() {
   const box = document.querySelector('#people');
-  const more = document.querySelector('.credits button');
   const feed = 'https://tokens4humanity.com/api/contributors';
   const response = await fetch(feed, {credentials: 'omit', signal: AbortSignal.timeout(8000)});
   if (!response.ok) return;
@@ -23,9 +22,9 @@ async function showContributors() {
   if (!Array.isArray(contributors) || !contributors.length) return;
   const rows = [];
   for (const person of contributors) {
-    const {id, login, name, repo, sha, summary} = person;
+    const {id, login, name, repo, pr, date, summary} = person;
     if (!Number.isSafeInteger(id) || !/^[a-z0-9-]+$/i.test(login) ||
-        !/^[a-z0-9_.-]+$/i.test(repo) || !/^[a-f0-9]{40}$/.test(sha)) continue;
+        !/^[a-z0-9_.-]+$/i.test(repo) || !Number.isSafeInteger(pr) || pr < 1) continue;
     const row = document.createElement('li');
     const avatar = document.createElement('img');
     avatar.alt = '';
@@ -40,30 +39,70 @@ async function showContributors() {
     profile.title = '@' + login + ' on GitHub';
     profile.textContent = name || '@' + login;
     const link = document.createElement('a');
-    link.href = 'https://github.com/Tokens4Humanity/' + repo + '/commit/' + sha;
+    link.href = 'https://github.com/Tokens4Humanity/' + repo + '/pull/' + pr;
     link.textContent = repo === 'project-giza' ? 'Project Giza' : repo === 'geowatch' ? 'Geowatch' : repo;
-    link.title = 'View the commit by @' + login;
-    link.setAttribute('aria-label',link.textContent + ' commit by @' + login);
+    const merged = new Date(date).toLocaleDateString('en', {dateStyle:'medium',timeZone:'UTC'});
+    link.title = 'Pull request #' + pr + ' by @' + login + ', merged ' + merged;
+    link.setAttribute('aria-label',link.textContent + ' ' + link.title);
     link.className = 'credit-project';
     const note = document.createElement('p');
     note.textContent = summary;
     details.append(profile, ' · ', link, note);
     row.append(avatar, details);
-    row.hidden = rows.length >= 4;
     rows.push(row);
   }
   if (!rows.length) return;
-  box.replaceChildren(...rows);
   document.querySelector('.credit-fallback').hidden = true;
-  more.hidden = rows.length <= 4;
-  more.addEventListener('click', () => {
-    const expand = more.getAttribute('aria-expanded') === 'false';
-    rows.slice(4).forEach(row => row.hidden = !expand);
-    more.setAttribute('aria-expanded', String(expand));
-    more.textContent = expand ? 'Show fewer contributors' : 'Show all contributors';
-    if (!expand) document.getElementById('contributors').scrollIntoView();
+  const controls = document.querySelector('.credit-controls');
+  const [back, next] = controls.querySelectorAll('button');
+  const status = controls.querySelector('[role=status]');
+  const mobile = matchMedia('(max-width:800px)');
+  let size = 0, index = 0;
+
+  function select(current) {
+    index = current;
+    back.setAttribute('aria-disabled', String(index === 0));
+    next.setAttribute('aria-disabled', String(index === box.childElementCount - 1));
+    for (const list of box.children) list.inert = list !== box.children[index];
+    status.textContent = box.children[index].getAttribute('aria-label');
+  }
+  function move(delta) {
+    const target = box.children[index + delta];
+    if (target) box.scrollTo({left:target.offsetLeft - box.firstElementChild.offsetLeft});
+  }
+  function layout() {
+    const first = index * size;
+    size = mobile.matches ? 2 : 4;
+    box.replaceChildren();
+    for (let start = 0; start < rows.length; start += size) {
+      const list = document.createElement('ul');
+      list.setAttribute('aria-label', 'Contributors ' + (start + 1) + ' to ' + Math.min(rows.length, start + size) + ' of ' + rows.length);
+      list.append(...rows.slice(start, start + size));
+      box.append(list);
+    }
+    const multiple = box.childElementCount > 1;
+    controls.hidden = !multiple;
+    box.tabIndex = multiple ? 0 : -1;
+    select(Math.floor(first / size));
+    box.scrollTo({left:box.children[index].offsetLeft - box.firstElementChild.offsetLeft,behavior:'instant'});
     highlight();
+  }
+  back.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  document.querySelector('#contributors').addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowRight','ArrowLeft'].includes(event.key)) return;
+    event.preventDefault();
+    if (box.contains(document.activeElement)) box.focus({preventScroll:true});
+    move(event.key === 'ArrowRight' ? 1 : -1);
   });
-  highlight();
+  // Keep the controls and accessible list in sync with native swipes.
+  box.addEventListener('scroll', () => {
+    if (box.childElementCount < 2) return;
+    const step = box.children[1].offsetLeft - box.children[0].offsetLeft;
+    const current = Math.round(box.scrollLeft / step);
+    if (current !== index && box.children[current]) select(current);
+  }, {passive:true});
+  mobile.addEventListener('change', layout);
+  layout();
 }
 showContributors().catch(() => { /* Keep links to the repository credit files. */ });
