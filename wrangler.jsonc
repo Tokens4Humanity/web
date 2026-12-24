@@ -3,8 +3,31 @@
   "compatibility_date": "2026-09-01",
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "directory": "./public" },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
   "routes": [
-    { "pattern": "tokens4humanity.com", "custom_domain": true }
+    {
+      "pattern": "tokens4humanity.com",
+      "custom_domain": true
+    }
+  ],
+  "main": "worker/index.mjs",
+  "triggers": {
+    "crons": []
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tokens4humanity-web",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
   ]
 }

@@ -1,0 +1,57 @@
+import {build} from './collect.mjs'
+
+const state = db => db.prepare('SELECT checked_at, snapshot FROM homepage WHERE id=1').first()
+
+function valid(data) {
+  return Array.isArray(data?.projects) && data.projects.length > 0 &&
+    data.projects.every(n => typeof n === 'string' && /^[a-z0-9._-]+$/i.test(n)) &&
+    Array.isArray(data.people) && data.people.every(p =>
+      Number.isSafeInteger(p?.id) && p.id > 0 && /^[a-z0-9-]{1,39}$/i.test(p.login) &&
+      /^[a-f0-9]{40}$/.test(p.sha) && data.projects.includes(p.repo) &&
+      typeof p.subject === 'string' && p.subject.length <= 240 &&
+      typeof p.name === 'string' && Number.isFinite(Date.parse(p.date)))
+}
+
+async function authorized(request, env) {
+  const header = request.headers.get('authorization')
+  if (!env.CONTRIBUTOR_SYNC_KEY || !header) return false
+  const encode = s => new TextEncoder().encode(s)
+  const expected = encode('Bearer ' + env.CONTRIBUTOR_SYNC_KEY)
+  const received = encode(header)
+  return expected.length === received.length && crypto.subtle.timingSafeEqual(expected,received)
+}
+
+export async function publish(data, env) {
+  const db = env.DB
+  const current = await state(db)
+  const previous = JSON.parse(current.snapshot || '{}').contributors
+  const preferences = (await db.prepare('SELECT * FROM credit_preferences').all()).results
+  const summaries = (await db.prepare('SELECT * FROM summaries').all()).results
+  const next = await build({data,previous,preferences,summaries,ai:env.AI})
+  const updated = new Date().toISOString()
+  // Only replace the last successful snapshot once all projects are processed.
+  await db.prepare('UPDATE homepage SET checked_at=?, snapshot=?, last_error=NULL WHERE id=1')
+    .bind(updated,JSON.stringify(next)).run()
+  return {updated,count:next.contributors.length, generated:next.contributors.filter(p=>p.kind==='generated').length}
+}
+
+export default {
+  async fetch(request, env) {
+    const path = new URL(request.url).pathname
+    if (path === '/api/contributors/sync') {
+      if (request.method !== 'POST' || !(await authorized(request,env)))
+        return new Response(null,{status:403})
+      const data = await request.json().catch(()=>null)
+      if (!valid(data)) return new Response(null,{status:400})
+      return Response.json(await publish(data,env))
+    }
+    if (path !== '/api/contributors') return env.ASSETS.fetch(request)
+    if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405})
+    const row = await state(env.DB)
+    const data = JSON.parse(row.snapshot || '{}')
+    return Response.json({updated:row.checked_at, contributors:data.contributors || []},{
+      status:row.snapshot?200:503,
+      headers:{'Access-Control-Allow-Origin':'*','Cache-Control':row.snapshot?'public, max-age=120':'no-store'}
+    })
+  }
+}
