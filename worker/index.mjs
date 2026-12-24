@@ -7,6 +7,7 @@ function valid(data) {
     data.projects.every(n => typeof n === 'string' && /^[a-z0-9._-]+$/i.test(n)) &&
     Array.isArray(data.people) && data.people.every(p =>
       Number.isSafeInteger(p?.id) && p.id > 0 && /^[a-z0-9-]{1,39}$/i.test(p.login) &&
+      Number.isSafeInteger(p.pr) && p.pr > 0 &&
       /^[a-f0-9]{40}$/.test(p.sha) && data.projects.includes(p.repo) &&
       typeof p.subject === 'string' && p.subject.length <= 240 &&
       typeof p.name === 'string' && Number.isFinite(Date.parse(p.date)))

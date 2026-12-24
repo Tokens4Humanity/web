@@ -4,23 +4,20 @@ import {collect, build, summarize} from '../worker/collect.mjs'
 import worker from '../worker/index.mjs'
 
 const user = id => ({id,login:'person'+id,type:'User'})
-const change = (n,author,message='feat: add daily charts (#2)') => ({
-  sha:String(n).padStart(40,'0'), author, parents:[{}],
-  commit:{committer:{date:new Date(n*1000).toISOString()},message}
+const pr = (n,author,time=n) => ({
+  id:n, number:n, user:author, title:'Add daily charts '+n,
+  merge_commit_sha:String(n).padStart(40,'0'), merged_at:new Date(time*1000).toISOString()
 })
-test('public main, multi-page history, co-authors and newest commit across projects',async()=>{
+test('latest accepted PR per author across pages and projects, ordered by merge time',async()=>{
   const data = await collect(async path=>{
-    if(path.startsWith('/orgs/')) return [{name:'web'},{name:'private',private:true},{name:'one'},{name:'two'}]
-    if(path.includes('/pulls?')) return [{user:user(3),merged_at:'today',body:'- [X] Keep me off the Tokens4Humanity homepage.'}]
-    if(path.startsWith('/users/')) return user(6)
-    assert.match(path,/\/(one|two)\/commits\?sha=main/)
-    if(path.includes('/two/')) return [change(300,user(2),'Update data\n\nCo-authored-by: Pat <6+person6@users.noreply.github.com>')]
-    if(path.endsWith('page=2')) return [change(2,user(4)),change(1,null)]
-    return [change(500,user(18040410)),change(400,{...user(1),type:'Bot'}),change(5,user(3)),
-      {...change(700,user(5)),parents:[{},{}]},...Array.from({length:96},(_,n)=>change(n,user(2)))]
+    if(path.startsWith('/orgs/')) return [{name:'web'},{name:'private',private:true},{name:'fork',fork:true},{name:'one'},{name:'two'}]
+    assert.match(path,/\/(one|two)\/pulls\?state=closed&base=main&/)
+    if(path.includes('/two/')) return [pr(201,user(2),150),pr(202,user(3)),pr(203,user(4),1)]
+    if(path.endsWith('page=2')) return [pr(1,user(4),151),{...pr(2,user(3)),body:'- [X] Keep me off the Tokens4Humanity homepage.'}]
+    return [pr(500,user(18040410)),pr(400,{...user(1),type:'Bot'}),pr(300,null),
+      {...pr(700,user(5)),merged_at:null},...Array.from({length:96},(_,n)=>pr(n+3,user(2)))]
   })
-  assert.deepEqual(data.people.map(p=>p.id),[2,6,4])
-  assert.equal(data.people[0].repo,'two')
+  assert.deepEqual(data.people.map(p=>[p.id,p.repo,p.pr,p.subject]),[[4,'one',1,'Add daily charts 1'],[2,'two',201,'Add daily charts 201']])
   assert.deepEqual(data.projects,['one','two'])
 })
 test('failed or incomplete scans never produce an empty replacement',async()=>{
@@ -45,9 +42,10 @@ test('sync rejects unauthenticated writes',async()=>{
   const response=await worker.fetch(new Request('https://example.org/api/contributors/sync',{method:'POST'}),{})
   assert.equal(response.status,403)
 })
-test('linked coauthors receive credit once and assistant identities stay out',async()=>{
-  const read=async p=>p.startsWith('/orgs/')?[{name:'example'}]:p.includes('/pulls?')?[]:
-    [change(10,user(1),'Fix the chart\n\nCo-authored-by: Contributor')]
-  const data=await collect(read,async()=>[user(1),user(2),{...user(3),login:'claude'},null])
-  assert.deepEqual(data.people.map(p=>p.id),[1,2])
+test('equal merge times use a stable PR id, independent of discovery order', async()=>{
+  for (const names of [['a','b'],['b','a']]) {
+    const data=await collect(async path=>path.startsWith('/orgs/') ? names.map(name=>({name})) :
+      path.includes('/a/') ? [pr(1,user(1),9)] : [pr(2,user(1),9),pr(3,user(2),9)])
+    assert.deepEqual(data.people.map(p=>p.pr),[3,2])
+  }
 })

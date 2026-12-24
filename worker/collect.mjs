@@ -5,35 +5,11 @@ const human = u => u?.type === 'User' && u.id !== firstContributor && account.te
   !/^(?:claude|copilot|dependabot|renovate|github-actions|codex)(?:-bot)?$/i.test(u.login)
 const optOut = /^\s*[-*]\s+\[x\]\s+Keep me off the Tokens4Humanity homepage\.?\s*$/im
 
-export function linkedAuthors(token) {
-  if (!token) return undefined
-  return async (name, oid) => {
-    const query = 'query($name:String!,$oid:GitObjectID!,$cursor:String){repository(owner:"Tokens4Humanity",name:$name){object(oid:$oid){...on Commit{authors(first:100,after:$cursor){nodes{user{login id:databaseId type:__typename}} pageInfo{hasNextPage endCursor}}}}}}'
-    const accounts = []
-    let cursor = null
-    do {
-      const result = await fetch('https://api.github.com/graphql', {
-        method:'POST', redirect:'error', signal:AbortSignal.timeout(15000),
-        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','User-Agent':'Tokens4Humanity-web'},
-        body:JSON.stringify({query,variables:{name,oid,cursor}})
-      })
-      const json = await result.json()
-      const authors = json.data?.repository?.object?.authors
-      if (!result.ok || !authors || json.errors) throw Error('Could not read coauthors for '+name+' '+oid)
-      accounts.push(...authors.nodes.map(row=>row.user))
-      cursor = authors.pageInfo.hasNextPage ? authors.pageInfo.endCursor : null
-    } while (cursor)
-    return accounts
-  }
-}
-
 export function github(token) {
   return async path => {
     const headers = { 'User-Agent': 'Tokens4Humanity-web', Accept: 'application/vnd.github+json' }
     if (token) headers.Authorization = 'Bearer ' + token
     const response = await fetch('https://api.github.com' + path, { headers, redirect: 'manual', signal: AbortSignal.timeout(15000) })
-    if (response.status === 409 && path.includes('/commits?') && /repository is empty/i.test(await response.text())) return []
-    if (response.status === 404 && path.includes('/commits?') && /No commit found for SHA/i.test(await response.text())) return []
     if (response.status === 404 && path.startsWith('/users/')) return null
     if (!response.ok) throw Error('GitHub HTTP ' + response.status + ' on ' + path.split('?')[0])
     return response.json()
@@ -49,48 +25,29 @@ async function* pages(read, path) {
   }
 }
 
-// Rebuild from reachable main history so force-pushes, older merged commits,
-// renamed projects and corrected credit preferences are handled on the next run.
-export async function collect(read, authors) {
-  const people = new Map(), hidden = new Set(), projects = [], users = new Map()
-  function credit(user, repo, commit) {
-    if (!human(user) || !commit || commit.parents.length > 1) return
-    const date = commit.commit.committer.date
-    if (people.has(user.id) && people.get(user.id).date >= date) return
-    people.set(user.id, {id:user.id, login:user.login, repo, date, sha:commit.sha,
-      subject:commit.commit.message.split('\n')[0].trim().slice(0,240)})
-  }
+// A person's latest accepted PR wins, even when an older PR was merged later.
+// Keep opt-outs across all projects, including those on older merged PRs.
+export async function collect(read) {
+  const people = new Map(), hidden = new Set(), projects = []
   for await (const repo of pages(read, '/orgs/' + org + '/repos?type=public')) {
     if (repo.private || repo.name.toLowerCase() === 'web' || repo.fork) continue
     const root = '/repos/' + org + '/' + encodeURIComponent(repo.name)
-    const squash = new Map()
     for await (const pr of pages(read, root + '/pulls?state=closed&base=main')) {
       if (!pr.merged_at || !human(pr.user)) continue
-      if (optOut.test(pr.body || '')) hidden.add(pr.user.id)
-      squash.set(pr.merge_commit_sha, pr.user)
-    }
-    for await (const change of pages(read, root + '/commits?sha=main')) {
-      if (change.parents.length > 1) continue
-      credit(change.author, repo.name, change)
-      credit(squash.get(change.sha), repo.name, change)
-      // Resolve GitHub-linked coauthors without publishing names from Git or emails.
-      if (authors && /^Co-authored-by:/im.test(change.commit.message)) {
-        for (const user of await authors(repo.name, change.sha)) credit(user, repo.name, change)
-        continue
-      }
-      // Local dry runs without a token can only verify public GitHub aliases.
-      const aliases = /^Co-authored-by:[^\n]*?<(?:([0-9]+)\+)?([a-z0-9-]+)@users\.noreply\.github\.com>/gim
-      for (const [, id, login] of change.commit.message.matchAll(aliases)) {
-        if (!account.test(login)) continue
-        if (!users.has(login)) users.set(login, await read('/users/' + login))
-        const user = users.get(login)
-        if (!id || String(user?.id) === id) credit(user, repo.name, change)
-      }
+      const {id,login} = pr.user
+      if (optOut.test(pr.body || '')) hidden.add(id)
+      const date = new Date(pr.merged_at).toISOString()
+      const current = people.get(id)
+      if (current && (current.date > date || (current.date === date && current.prId >= pr.id))) continue
+      people.set(id, {id,login,repo:repo.name,date,sha:pr.merge_commit_sha,
+        pr:pr.number,prId:pr.id,subject:pr.title.trim().slice(0,240)})
     }
     projects.push(repo.name)
   }
   if (!projects.length) throw Error('No public project repositories found')
-  return {projects, people:[...people.values()].filter(p=>!hidden.has(p.id)).sort((a,b)=>b.date.localeCompare(a.date)||a.id-b.id)}
+  const visible = [...people.values()].filter(p=>!hidden.has(p.id))
+  visible.sort((a,b)=>b.date.localeCompare(a.date)||b.prId-a.prId)
+  return {projects, people:visible.map(({prId,...person})=>person)}
 }
 
 export function fallback(subject) {
