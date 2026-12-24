@@ -56,8 +56,8 @@ async function showContributors() {
   const controls = document.querySelector('.credit-controls');
   const [back, next] = controls.querySelectorAll('button');
   const status = controls.querySelector('[role=status]');
-  const mobile = matchMedia('(max-width:800px)');
-  let size = 0, index = 0;
+  const size = 4;
+  let index = 0;
 
   function select(current) {
     index = current;
@@ -70,23 +70,18 @@ async function showContributors() {
     const target = box.children[index + delta];
     if (target) box.scrollTo({left:target.offsetLeft - box.firstElementChild.offsetLeft});
   }
-  function layout() {
-    const first = index * size;
-    size = mobile.matches ? 2 : 4;
-    box.replaceChildren();
-    for (let start = 0; start < rows.length; start += size) {
-      const list = document.createElement('ul');
-      list.setAttribute('aria-label', 'Contributors ' + (start + 1) + ' to ' + Math.min(rows.length, start + size) + ' of ' + rows.length);
-      list.append(...rows.slice(start, start + size));
-      box.append(list);
-    }
-    const multiple = box.childElementCount > 1;
-    controls.hidden = !multiple;
-    box.tabIndex = multiple ? 0 : -1;
-    select(Math.floor(first / size));
-    box.scrollTo({left:box.children[index].offsetLeft - box.firstElementChild.offsetLeft,behavior:'instant'});
-    highlight();
+  for (let start = 0; start < rows.length; start += size) {
+    const list = document.createElement('ul');
+    list.setAttribute('aria-label', 'Contributors ' + (start + 1) + ' to ' + Math.min(rows.length, start + size) + ' of ' + rows.length);
+    list.append(...rows.slice(start, start + size));
+    box.append(list);
   }
+  const multiple = box.childElementCount > 1;
+  controls.hidden = !multiple;
+  box.tabIndex = multiple ? 0 : -1;
+  select(0);
+  highlight();
+
   back.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
   document.querySelector('#contributors').addEventListener('keydown', event => {
@@ -102,7 +97,5 @@ async function showContributors() {
     const current = Math.round(box.scrollLeft / step);
     if (current !== index && box.children[current]) select(current);
   }, {passive:true});
-  mobile.addEventListener('change', layout);
-  layout();
 }
 showContributors().catch(() => { /* Keep links to the repository credit files. */ });
