@@ -1,30 +1,36 @@
 # Tokens4Humanity
 
-The [Tokens4Humanity homepage](https://tokens4humanity.com) introduces the community, links to open research projects and explains how to contribute.
+The [homepage](https://tokens4humanity.com) introduces our open projects, highlights contributors and connects each research question to its [GitHub discussion](https://github.com/orgs/Tokens4Humanity/discussions/categories/ideas).
 
-## Preview locally
+## Preview and contribute
 
-The site is plain HTML, CSS and JavaScript. No build step or API key is needed.
+Run `python3 -m http.server 5198 --bind 127.0.0.1 --directory public` and open [the local homepage](http://127.0.0.1:5198/). No build step is needed. The local page reads the same public contributor feed as production.
 
-```sh
-python3 -m http.server 5198 --bind 127.0.0.1 --directory public
-```
-
-Open [the local homepage](http://127.0.0.1:5198/).
-
-## Contribute
-
-- Edit the manifesto, projects and contributor credits in [public/index.html](public/index.html).
+- Edit the manifesto and discussion links in [public/index.html](public/index.html).
 - Adjust layout and typography in [public/style.css](public/style.css).
-- Update section navigation in [public/page.js](public/page.js).
+- Update navigation and credit rendering in [public/page.js](public/page.js).
 
-Read the [contribution guidelines](https://github.com/Tokens4Humanity/.github/blob/main/CONTRIBUTING.md). Check your change on a phone and a desktop, test section links and include screenshots for visible changes. Open a pull request against `main`.
+Read the [contribution guidelines](https://github.com/Tokens4Humanity/.github/blob/main/CONTRIBUTING.md). Check mobile and desktop, run `node --test` on Node.js 22 or newer and include screenshots for visible changes. Open a pull request against `main`.
+
+## Daily contributor highlights
+
+[Refresh contributor highlights](https://github.com/Tokens4Humanity/web/actions/workflows/contributors.yml) runs daily at 06:17 UTC. Maintainers can run it on demand from Actions. Check the timestamp in the [public feed](https://tokens4humanity.com/api/contributors) after a run. Changes to the feed require no deployment.
+
+The [collector](worker/collect.mjs) discovers public, non-fork organization repositories other than this website. It reads all pages of reachable `main` history and merged PRs. It counts linked authors, GitHub-linked coauthors and squash authors. It skips merge commits, unlinked identities, bots and Igor, who already has a byline. Each person appears once, with their most recent contribution by commit timestamp. The homepage shows four people initially and expands to include everyone.
+
+The job uses the temporary read-only GitHub token. The [Worker](worker/index.mjs) receives only public attribution details and the first line of each selected commit. It uses editorial summaries when available, reuses generated summaries for unchanged commits and asks Workers AI for a short plain-language summary of new work. It attempts at most 12 generations per run. A local text cleanup covers overflow and temporary errors, with another attempt on the next run. The Worker replaces a Cloudflare D1 snapshot after a successful scan. A failed scan leaves the previous snapshot available. Repository credit links remain accessible when the API is unavailable.
+
+Check the opt-out box in a merged PR to stay off the homepage. Maintainers can also set `hidden` or `display_name` in the D1 table `credit_preferences` by numeric GitHub ID. Store an edited sentence in `summaries` by full commit SHA to correct a highlight. Rerun the workflow after edits. Keep private details out of public requests.
 
 ## Deployment
 
-Cloudflare serves the contents of `public/` at [tokens4humanity.com](https://tokens4humanity.com). Merging a pull request does not automatically deploy the site.
+Deployments are manual. The Worker serves the static files in `public/` and the contributor API. Copy `wrangler.jsonc` to the ignored `wrangler.production.jsonc` and replace the placeholder with the ID of the existing `tokens4humanity-web` D1 database. Keep the same random `CONTRIBUTOR_SYNC_KEY` in the Worker and GitHub Actions secret stores. Never put it in a file or a commit. Use the Cloudflare account that owns the domain.
 
-Maintainers can check the package locally with `wrangler deploy --dry-run`. To publish a reviewed revision, run `wrangler deploy` from the repository root while authenticated to the Cloudflare account that owns the domain. The [Worker configuration](wrangler.jsonc) targets only the root domain.
+```sh
+wrangler deploy --dry-run --config wrangler.production.jsonc
+wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc
+wrangler deploy --config wrangler.production.jsonc
+```
 
 ## Assets
 

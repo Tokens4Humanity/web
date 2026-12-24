@@ -45,3 +45,9 @@ test('sync rejects unauthenticated writes',async()=>{
   const response=await worker.fetch(new Request('https://example.org/api/contributors/sync',{method:'POST'}),{})
   assert.equal(response.status,403)
 })
+test('linked coauthors receive credit once and assistant identities stay out',async()=>{
+  const read=async p=>p.startsWith('/orgs/')?[{name:'example'}]:p.includes('/pulls?')?[]:
+    [change(10,user(1),'Fix the chart\n\nCo-authored-by: Contributor')]
+  const data=await collect(read,async()=>[user(1),user(2),{...user(3),login:'claude'},null])
+  assert.deepEqual(data.people.map(p=>p.id),[1,2])
+})

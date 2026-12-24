@@ -13,14 +13,15 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="globe.svg?v=2">
   <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="page.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="page.js?v=3"></script>
 </head>
 <body id="top">
 <a class="skip" href="#idea">Skip to the manifesto</a>
 <header class="wrap">
   <a class="brand" href="#top" aria-label="Tokens4Humanity home"><span class="globe" aria-hidden="true"></span><span class="wordmark"><img src="wordmark.webp" width="1016" height="435" alt="Tokens4Humanity"></span></a>
   <nav aria-label="Main">
+    <a href="#contributors">Contributors</a>
     <a href="#projects">Projects</a>
     <a href="#contribute">How to contribute</a>
     <a class="button" href="https://github.com/Tokens4Humanity"><img src="github.svg" alt="" width="19" height="19">GitHub</a>
@@ -44,13 +45,20 @@
     </div>
     <img class="scene" src="nile.webp" width="1962" height="801" alt="Ink drawing of the pyramids at Giza, a sailboat on the Nile and a terracotta sun." fetchpriority="high">
   </div>
+  <section id="contributors" aria-labelledby="credits-title">
+    <h2 id="credits-title">Contributors</h2>
+    <div class="credits">
+      <ul id="people" aria-label="Latest contributions"></ul>
+      <button type="button" aria-expanded="false" aria-controls="people" hidden>Show all contributors</button>
+      <p class="credit-fallback"><a href="https://github.com/Tokens4Humanity/project-giza/blob/main/CONTRIBUTORS.md">Project Giza credits</a> · <a href="https://github.com/Tokens4Humanity/geowatch/blob/main/CONTRIBUTORS.md">Geowatch credits</a></p>
+    </div>
+  </section>
   <div class="reading">
     <nav aria-label="Manifesto sections" class="contents">
       <a href="#idea" aria-current="location">The idea</a>
       <a href="#projects">Open projects</a>
       <a href="#questions">Future questions</a>
       <a href="#contribute">How to contribute</a>
-      <a href="#contributors">Contributors</a>
     </nav>
     <article>
       <section id="idea">
@@ -69,15 +77,15 @@
       </section>
       <section id="questions">
         <h2>Future questions</h2>
-        <p>Here are a few questions I’d like us to tackle next.</p>
-        <p><strong>The cost of living.</strong> Can we predict the price of everyday groceries 90 days in advance using only publicly available weather, commodity and satellite data?</p>
-        <p><strong>Reconstructing 9/11.</strong> Could we use reverse simulation to reconstruct evacuation timelines in the World Trade Center towers from public records? Which gaps in the evidence change what a simulation can tell us?</p>
-        <p><strong>Did we land on the Moon?</strong> Yes. How much of Apollo 11’s descent can we reconstruct independently? Start with <a href="https://www.jb.man.ac.uk/multimedia/images/apollo11-eagle.html">Jodrell Bank’s tracking records</a> and compare the timing with NASA’s mission log.</p>
-        <p><strong>Fourier analysis.</strong> Can we recover the signal of two black holes merging from <a href="https://gwosc.org/s/events/GW150914/GW150914_tutorial.html">public LIGO data</a> without knowing the waveform in advance? Use Fourier analysis to separate the signal from noise in both detectors, estimate the delay between them and test how often noise alone produces a match.</p>
-        <p><strong>Political spectrum test.</strong> Can a single left–right score capture what someone believes? Build a test that maps views across several dimensions, shows how each answer affects the result and lets people see what changes when a question is reworded.</p>
-        <p><strong>Traffic.</strong> Can we eliminate traffic jams without building a single new road?</p>
-        <p><strong>Energy.</strong> Can we predict major power outages before they happen using public data?</p>
-        <p>If you have a question of your own, <a href="https://github.com/Tokens4Humanity/.github/issues/new">propose an investigation</a> with a source and a first test.</p>
+        <p>Here are a few questions I’d like us to tackle next. Pick one to join the discussion.</p>
+        <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/7">The cost of living.</a></strong> Can we predict the price of everyday groceries 90 days in advance using only publicly available weather, commodity and satellite data?</p>
+        <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/6">Reconstructing 9/11.</a></strong> Could we use reverse simulation to reconstruct evacuation timelines in the World Trade Center towers from public records? Which gaps in the evidence change what a simulation can tell us?</p>
+        <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/5">Did we land on the Moon?</a></strong> Yes. How much of Apollo 11’s descent can we reconstruct independently? Start with <a href="https://www.jb.man.ac.uk/multimedia/images/apollo11-eagle.html">Jodrell Bank’s tracking records</a> and compare the timing with NASA’s mission log.</p>
+        <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/4">Fourier analysis.</a></strong> Can we recover the signal of two black holes merging from <a href="https://gwosc.org/s/events/GW150914/GW150914_tutorial.html">public LIGO data</a> without knowing the waveform in advance? Use Fourier analysis to separate the signal from noise in both detectors, estimate the delay between them and test how often noise alone produces a match.</p>
+        <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/3">Political spectrum test.</a></strong> Can a single left–right score capture what someone believes? Build a test that maps views across several dimensions, shows how each answer affects the result and lets people see what changes when a question is reworded.</p>
+        <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/2">Traffic.</a></strong> Can we eliminate traffic jams without building a single new road?</p>
+        <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/1">Energy.</a></strong> Can we predict major power outages before they happen using public data?</p>
+        <p>If you have a question of your own, <a href="https://github.com/orgs/Tokens4Humanity/discussions/new?category=ideas">propose an investigation</a> with a source and a first test.</p>
       </section>
       <section id="contribute">
         <h2>How to contribute</h2>
@@ -88,10 +96,6 @@
           <li><strong>Share your work.</strong> Fork the repository, create a branch and commit your changes. Open a pull request back to the project. Show what you tested, what failed and how someone else can repeat it.</li>
         </ol>
         <a class="button" href="https://github.com/orgs/Tokens4Humanity/repositories"><img src="github.svg" alt="" width="19" height="19">Explore projects on GitHub</a>
-      </section>
-      <section id="contributors">
-        <h2>Contributors</h2>
-        <p>Over time, we’ll feature contributors on this page and link to the work they made possible, from a corrected calculation to a new flood map. Tell us how you’d like to be credited in your issue or pull request.</p>
       </section>
     </article>
   </div>

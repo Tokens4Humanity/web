@@ -5,6 +5,28 @@ const human = u => u?.type === 'User' && u.id !== firstContributor && account.te
   !/^(?:claude|copilot|dependabot|renovate|github-actions|codex)(?:-bot)?$/i.test(u.login)
 const optOut = /^\s*[-*]\s+\[x\]\s+Keep me off the Tokens4Humanity homepage\.?\s*$/im
 
+export function linkedAuthors(token) {
+  if (!token) return undefined
+  return async (name, oid) => {
+    const query = 'query($name:String!,$oid:GitObjectID!,$cursor:String){repository(owner:"Tokens4Humanity",name:$name){object(oid:$oid){...on Commit{authors(first:100,after:$cursor){nodes{user{login id:databaseId type:__typename}} pageInfo{hasNextPage endCursor}}}}}}'
+    const accounts = []
+    let cursor = null
+    do {
+      const result = await fetch('https://api.github.com/graphql', {
+        method:'POST', redirect:'error', signal:AbortSignal.timeout(15000),
+        headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','User-Agent':'Tokens4Humanity-web'},
+        body:JSON.stringify({query,variables:{name,oid,cursor}})
+      })
+      const json = await result.json()
+      const authors = json.data?.repository?.object?.authors
+      if (!result.ok || !authors || json.errors) throw Error('Could not read coauthors for '+name+' '+oid)
+      accounts.push(...authors.nodes.map(row=>row.user))
+      cursor = authors.pageInfo.hasNextPage ? authors.pageInfo.endCursor : null
+    } while (cursor)
+    return accounts
+  }
+}
+
 export function github(token) {
   return async path => {
     const headers = { 'User-Agent': 'Tokens4Humanity-web', Accept: 'application/vnd.github+json' }
@@ -29,7 +51,7 @@ async function* pages(read, path) {
 
 // Rebuild from reachable main history so force-pushes, older merged commits,
 // renamed projects and corrected credit preferences are handled on the next run.
-export async function collect(read) {
+export async function collect(read, authors) {
   const people = new Map(), hidden = new Set(), projects = [], users = new Map()
   function credit(user, repo, commit) {
     if (!human(user) || !commit || commit.parents.length > 1) return
@@ -51,7 +73,12 @@ export async function collect(read) {
       if (change.parents.length > 1) continue
       credit(change.author, repo.name, change)
       credit(squash.get(change.sha), repo.name, change)
-      // Only resolve public GitHub noreply aliases, never publish an email.
+      // Resolve GitHub-linked coauthors without publishing names from Git or emails.
+      if (authors && /^Co-authored-by:/im.test(change.commit.message)) {
+        for (const user of await authors(repo.name, change.sha)) credit(user, repo.name, change)
+        continue
+      }
+      // Local dry runs without a token can only verify public GitHub aliases.
       const aliases = /^Co-authored-by:[^\n]*?<(?:([0-9]+)\+)?([a-z0-9-]+)@users\.noreply\.github\.com>/gim
       for (const [, id, login] of change.commit.message.matchAll(aliases)) {
         if (!account.test(login)) continue
