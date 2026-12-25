@@ -1,13 +1,16 @@
+import {incoming,applyCredit} from './github.mjs'
 import {build} from './collect.mjs'
 
 const state = db => db.prepare('SELECT checked_at, snapshot FROM homepage WHERE id=1').first()
 
 function valid(data) {
-  return Array.isArray(data?.projects) && data.projects.length > 0 &&
+  return Number.isFinite(Date.parse(data?.startedAt)) &&
+    Array.isArray(data.hidden) && data.hidden.every(Number.isSafeInteger) &&
+    Array.isArray(data.projects) && data.projects.length > 0 &&
     data.projects.every(n => typeof n === 'string' && /^[a-z0-9._-]+$/i.test(n)) &&
     Array.isArray(data.people) && data.people.every(p =>
       Number.isSafeInteger(p?.id) && p.id > 0 && /^[a-z0-9-]{1,39}$/i.test(p.login) &&
-      Number.isSafeInteger(p.pr) && p.pr > 0 &&
+      Number.isSafeInteger(p.prId) && Number.isSafeInteger(p.pr) && p.pr > 0 &&
       /^[a-f0-9]{40}$/.test(p.sha) && data.projects.includes(p.repo) &&
       typeof p.subject === 'string' && p.subject.length <= 240 &&
       typeof p.name === 'string' && Number.isFinite(Date.parse(p.date)))
@@ -22,23 +25,47 @@ async function authorized(request, env) {
   return expected.length === received.length && crypto.subtle.timingSafeEqual(expected,received)
 }
 
+// Only write over the exact snapshot read before processing. A burst of
+// simultaneous merges must not lose credits or undo an opt-out.
+async function save(db,current,next,updated) {
+  const result = await db.prepare(
+    'UPDATE homepage SET checked_at=?, snapshot=?, last_error=NULL WHERE id=1 AND checked_at IS ? AND snapshot IS ?'
+  ).bind(updated,JSON.stringify(next),current.checked_at,current.snapshot).run()
+  return result.meta.changes === 1
+}
+
+async function receive(request,env) {
+  const item = await incoming(request,env.CONTRIBUTOR_WEBHOOK_SECRET)
+  if (item instanceof Response) return item
+  if (!item) return new Response(null,{status:204})
+  for (let attempt=0;attempt<8;attempt++) {
+    const current = await state(env.DB)
+    const snapshot = JSON.parse(current.snapshot || '{}')
+    if (!snapshot.hidden) return new Response(null,{status:503})
+    if (!await applyCredit(snapshot,item,env.DB)) return Response.json({changed:false})
+    if (await save(env.DB,current,snapshot,new Date().toISOString())) return Response.json({changed:true})
+  }
+  return new Response(null,{status:503})
+}
+
 export async function publish(data, env) {
   const db = env.DB
   const current = await state(db)
+  if (Date.parse(current.checked_at) > Date.parse(data.startedAt)) return {skipped:'Newer delivery'}
   const previous = JSON.parse(current.snapshot || '{}').contributors
   const preferences = (await db.prepare('SELECT * FROM credit_preferences').all()).results
   const summaries = (await db.prepare('SELECT * FROM summaries').all()).results
   const next = await build({data,previous,preferences,summaries,ai:env.AI})
   const updated = new Date().toISOString()
-  // Only replace the last successful snapshot once all projects are processed.
-  await db.prepare('UPDATE homepage SET checked_at=?, snapshot=?, last_error=NULL WHERE id=1')
-    .bind(updated,JSON.stringify(next)).run()
+  next.hidden = data.hidden
+  if (!await save(db,current,next,updated)) return {skipped:'Concurrent delivery'}
   return {updated,count:next.contributors.length, generated:next.contributors.filter(p=>p.kind==='generated').length}
 }
 
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
+    if (path === '/api/contributors/github') return receive(request,env)
     if (path === '/api/contributors/sync') {
       if (request.method !== 'POST' || !(await authorized(request,env)))
         return new Response(null,{status:403})
@@ -50,9 +77,9 @@ export default {
     if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405})
     const row = await state(env.DB)
     const data = JSON.parse(row.snapshot || '{}')
-    return Response.json({updated:row.checked_at, contributors:data.contributors || []},{
+    return Response.json({updated:row.checked_at, contributors:(data.contributors || []).map(({prId,...person})=>person)},{
       status:row.snapshot?200:503,
-      headers:{'Access-Control-Allow-Origin':'*','Cache-Control':row.snapshot?'public, max-age=120':'no-store'}
+      headers:{'Access-Control-Allow-Origin':'*','Cache-Control':row.snapshot?'public, max-age=15':'no-store'}
     })
   }
 }

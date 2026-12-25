@@ -25,6 +25,16 @@ async function* pages(read, path) {
   }
 }
 
+export const latestFirst = (a,b) => b.date.localeCompare(a.date) || b.prId-a.prId
+
+export function credit(repo, pr) {
+  if (!pr?.merged_at || !human(pr.user)) return null
+  const {id,login} = pr.user
+  if (optOut.test(pr.body || '')) return {id,hidden:true}
+  return {id,login,repo:repo.name,date:new Date(pr.merged_at).toISOString(),
+    sha:pr.merge_commit_sha,pr:pr.number,prId:pr.id,subject:pr.title.trim().slice(0,240)}
+}
+
 // A person's latest accepted PR wins, even when an older PR was merged later.
 // Keep opt-outs across all projects, including those on older merged PRs.
 export async function collect(read) {
@@ -33,21 +43,17 @@ export async function collect(read) {
     if (repo.private || repo.name.toLowerCase() === 'web' || repo.fork) continue
     const root = '/repos/' + org + '/' + encodeURIComponent(repo.name)
     for await (const pr of pages(read, root + '/pulls?state=closed&base=main')) {
-      if (!pr.merged_at || !human(pr.user)) continue
-      const {id,login} = pr.user
-      if (optOut.test(pr.body || '')) hidden.add(id)
-      const date = new Date(pr.merged_at).toISOString()
-      const current = people.get(id)
-      if (current && (current.date > date || (current.date === date && current.prId >= pr.id))) continue
-      people.set(id, {id,login,repo:repo.name,date,sha:pr.merge_commit_sha,
-        pr:pr.number,prId:pr.id,subject:pr.title.trim().slice(0,240)})
+      const item = credit(repo, pr)
+      if (!item) continue
+      if (item.hidden) hidden.add(item.id)
+      else if (!people.has(item.id) || latestFirst(item,people.get(item.id)) < 0)
+        people.set(item.id,item)
     }
     projects.push(repo.name)
   }
   if (!projects.length) throw Error('No public project repositories found')
   const visible = [...people.values()].filter(p=>!hidden.has(p.id))
-  visible.sort((a,b)=>b.date.localeCompare(a.date)||b.prId-a.prId)
-  return {projects, people:visible.map(({prId,...person})=>person)}
+  return {projects, hidden:[...hidden], people:visible.sort(latestFirst)}
 }
 
 export function fallback(subject) {

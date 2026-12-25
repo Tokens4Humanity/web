@@ -1,9 +1,14 @@
 import {collect, github} from '../worker/collect.mjs'
 
 const read = github(process.env.GITHUB_TOKEN)
+const startedAt = new Date().toISOString()
 const data = await collect(read)
+data.startedAt = startedAt
 for (const person of data.people) {
-  const profile = await read('/users/' + person.login)
+  const profile = await read('/users/' + person.login).catch(()=>{
+    console.warn('Using GitHub login for',person.login)
+    return null
+  })
   person.name = profile?.name || '@' + person.login
 }
 console.log('Scanned',data.projects.join(', '), 'and found',data.people.length,'contributors.')

@@ -13,13 +13,86 @@ addEventListener('resize', highlight);
 addEventListener('load', highlight);
 highlight();
 
-async function showContributors() {
+function watchContributors() {
   const box = document.querySelector('#people');
   const feed = 'https://tokens4humanity.com/api/contributors';
-  const response = await fetch(feed, {credentials: 'omit', signal: AbortSignal.timeout(8000)});
-  if (!response.ok) return;
-  const {contributors} = await response.json();
-  if (!Array.isArray(contributors) || !contributors.length) return;
+  const fallback = document.querySelector('.credit-fallback');
+  let loading = false;
+  let previous;
+  const controls = document.querySelector('.credit-controls');
+  const [back, next] = controls.querySelectorAll('button');
+  const status = controls.querySelector('[role=status]');
+  const size = 4;
+  let index = 0;
+
+  function select(current) {
+    index = current;
+    back.setAttribute('aria-disabled', String(index === 0));
+    next.setAttribute('aria-disabled', String(index === box.childElementCount - 1));
+    for (const list of box.children) list.inert = list !== box.children[index];
+    status.textContent = box.children[index].getAttribute('aria-label');
+  }
+  function move(delta) {
+    const target = box.children[index + delta];
+    if (target) box.scrollTo({left:target.offsetLeft - box.firstElementChild.offsetLeft});
+  }
+  back.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  document.querySelector('#contributors').addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowRight','ArrowLeft'].includes(event.key)) return;
+    event.preventDefault();
+    if (box.contains(document.activeElement)) box.focus({preventScroll:true});
+    move(event.key === 'ArrowRight' ? 1 : -1);
+  });
+  // Keep the controls and accessible list in sync with native swipes.
+  box.addEventListener('scroll', () => {
+    if (box.childElementCount < 2) return;
+    const step = box.children[1].offsetLeft - box.children[0].offsetLeft;
+    const current = Math.round(box.scrollLeft / step);
+    if (current !== index && box.children[current]) select(current);
+  }, {passive:true});
+
+  async function refresh() {
+    if (document.hidden || loading) return;
+    loading = true;
+    try {
+      const response = await fetch(feed, {credentials: 'omit', signal: AbortSignal.timeout(8000)});
+      if (!response.ok) return;
+      const {contributors} = await response.json();
+      if (!Array.isArray(contributors)) return;
+      const signature = JSON.stringify(contributors);
+      if (signature === previous) return;
+      const rows = renderRows(contributors);
+      if (contributors.length && !rows.length) return;
+      previous = signature;
+      if (box.contains(document.activeElement)) box.focus({preventScroll:true});
+      box.replaceChildren();
+      fallback.hidden = rows.length > 0;
+      controls.hidden = rows.length <= size;
+      box.tabIndex = rows.length > size ? 0 : -1;
+      if (!rows.length) {
+        index = 0;
+        status.textContent = '';
+        return;
+      }
+      for (let start = 0; start < rows.length; start += size) {
+        const list = document.createElement('ul');
+        list.setAttribute('aria-label', 'Contributors ' + (start + 1) + ' to ' + Math.min(rows.length, start + size) + ' of ' + rows.length);
+        list.append(...rows.slice(start, start + size));
+        box.append(list);
+      }
+      select(Math.min(index, box.childElementCount - 1));
+      box.scrollTo({left:box.children[index].offsetLeft - box.firstElementChild.offsetLeft, behavior:'instant'});
+      highlight();
+    } catch { /* Keep the last good list or repository links. */ }
+    finally { loading = false; }
+  }
+  refresh();
+  setInterval(refresh, 60000);
+  document.addEventListener('visibilitychange', refresh);
+}
+
+function renderRows(contributors) {
   const rows = [];
   for (const person of contributors) {
     const {id, login, name, repo, pr, date, summary} = person;
@@ -51,51 +124,6 @@ async function showContributors() {
     row.append(avatar, details);
     rows.push(row);
   }
-  if (!rows.length) return;
-  document.querySelector('.credit-fallback').hidden = true;
-  const controls = document.querySelector('.credit-controls');
-  const [back, next] = controls.querySelectorAll('button');
-  const status = controls.querySelector('[role=status]');
-  const size = 4;
-  let index = 0;
-
-  function select(current) {
-    index = current;
-    back.setAttribute('aria-disabled', String(index === 0));
-    next.setAttribute('aria-disabled', String(index === box.childElementCount - 1));
-    for (const list of box.children) list.inert = list !== box.children[index];
-    status.textContent = box.children[index].getAttribute('aria-label');
-  }
-  function move(delta) {
-    const target = box.children[index + delta];
-    if (target) box.scrollTo({left:target.offsetLeft - box.firstElementChild.offsetLeft});
-  }
-  for (let start = 0; start < rows.length; start += size) {
-    const list = document.createElement('ul');
-    list.setAttribute('aria-label', 'Contributors ' + (start + 1) + ' to ' + Math.min(rows.length, start + size) + ' of ' + rows.length);
-    list.append(...rows.slice(start, start + size));
-    box.append(list);
-  }
-  const multiple = box.childElementCount > 1;
-  controls.hidden = !multiple;
-  box.tabIndex = multiple ? 0 : -1;
-  select(0);
-  highlight();
-
-  back.addEventListener('click', () => move(-1));
-  next.addEventListener('click', () => move(1));
-  document.querySelector('#contributors').addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowRight','ArrowLeft'].includes(event.key)) return;
-    event.preventDefault();
-    if (box.contains(document.activeElement)) box.focus({preventScroll:true});
-    move(event.key === 'ArrowRight' ? 1 : -1);
-  });
-  // Keep the controls and accessible list in sync with native swipes.
-  box.addEventListener('scroll', () => {
-    if (box.childElementCount < 2) return;
-    const step = box.children[1].offsetLeft - box.children[0].offsetLeft;
-    const current = Math.round(box.scrollLeft / step);
-    if (current !== index && box.children[current]) select(current);
-  }, {passive:true});
+  return rows;
 }
-showContributors().catch(() => { /* Keep links to the repository credit files. */ });
+watchContributors();
