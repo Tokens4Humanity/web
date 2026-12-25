@@ -10,7 +10,7 @@ Run `python3 -m http.server 5198 --bind 127.0.0.1 --directory public` and open [
 - Adjust layout and typography in [public/style.css](public/style.css).
 - Update navigation and credit rendering in [public/page.js](public/page.js).
 
-Read the [contribution guidelines](https://github.com/Tokens4Humanity/.github/blob/main/CONTRIBUTING.md). Check mobile and desktop, run `node --test` on Node.js 22 or newer and include screenshots for visible changes. Open a pull request against `main`.
+Read the [contribution guidelines](https://github.com/Tokens4Humanity/.github/blob/main/CONTRIBUTING.md). Check mobile and desktop, run `node --test` on Node.js 22 or newer and open a pull request against `main`. **For visible changes to the website, you must attach desktop and mobile screenshots of the result to the PR description.** Changes with no visual output need no image.
 
 ## Contributor highlights
 
