@@ -12,6 +12,12 @@ Run `python3 -m http.server 5198 --bind 127.0.0.1 --directory public` and open [
 
 Read the [contribution guidelines](https://github.com/Tokens4Humanity/.github/blob/main/CONTRIBUTING.md). Check mobile and desktop, run `node --test` on Node.js 22 or newer and open a pull request against `main`. **For visible changes to the website, you must attach desktop and mobile screenshots of the result to the PR description.** Changes with no visual output need no image.
 
+## Search indexing
+
+Submit [the global sitemap](https://tokens4humanity.com/sitemap.xml) once under the verified `tokens4humanity.com` Domain property in Google Search Console. [Google’s cross-site submission instructions](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap#cross-submit) cover ownership requirements. The root [robots.txt](public/robots.txt) also advertises the sitemap.
+
+When launching or moving a project, update [public/sitemap.xml](public/sitemap.xml) and the project URLs in [the sitemap test](tests/sitemap.test.mjs). Include each public, indexable page once at its final HTTPS address. Check that each URL returns 200 without redirects and agrees with any canonical link. Omit API routes, assets, aliases and fragment-only views. Deploy the site after editing the sitemap. The submission URL stays the same.
+
 ## Contributor highlights
 
 GitHub sends signed pull request events to `https://tokens4humanity.com/api/contributors/github`. A merge into `main` updates the feed directly. The Worker uses the existing display name or GitHub handle and a cleaned-up PR title until the next scan. Visible pages check every minute and on return to the tab. Browser caching lasts 15 seconds.
