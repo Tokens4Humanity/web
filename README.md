@@ -20,7 +20,7 @@ The [collector](worker/collect.mjs) discovers public, non-fork organization repo
 
 The job uses the temporary read-only GitHub token. The [Worker](worker/index.mjs) receives only public attribution details and each selected pull request title. It uses editorial summaries when available, reuses generated summaries for unchanged commits and asks Workers AI for a short plain-language summary of new work. It attempts at most 12 generations per run. A local text cleanup covers overflow and temporary errors, with another attempt on the next run. The Worker replaces a Cloudflare D1 snapshot after a successful scan. A failed scan leaves the previous snapshot available. Repository credit links remain accessible when the API is unavailable.
 
-Check the opt-out box in a merged PR to stay off the homepage. Maintainers can also set `hidden` or `display_name` in the D1 table `credit_preferences` by numeric GitHub ID. Store an edited sentence in `summaries` by full merge commit SHA to correct a highlight. Rerun the workflow after edits. Keep private details out of public requests.
+Homepage credit is automatic. To opt out across all projects, add `- [x] Keep me off the Tokens4Humanity homepage.` on its own line in the description of a merged PR. Maintainers can also set `hidden` or `display_name` in the D1 table `credit_preferences` by numeric GitHub ID. Store an edited sentence in `summaries` by full merge commit SHA to correct a highlight. Rerun the workflow after edits. Keep private details out of public requests.
 
 ## Deployment
 
