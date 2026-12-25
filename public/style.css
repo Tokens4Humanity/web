@@ -53,6 +53,7 @@ li{padding-left:.2em}
 li::marker{color:var(--accent)}
 li+li{margin-top:1rem}
 article .button{margin-top:1.8rem;padding:.91rem 1.35rem}
+#contribute .button+p{margin-top:2rem}
 footer{border-top:1px solid var(--line);height:7rem}
 footer .brand{--logo-width:10rem}
 footer nav{display:flex;gap:2rem}
@@ -147,4 +148,16 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
   header .brand{--logo-width:11.5rem}
   header nav{gap:1.04rem;font-size:.94rem}
   header .button{padding:.68rem .9rem}
+}
+
+.giving section{display:grid;grid-template-columns:34% min(66%,46rem);padding-block:3.3rem;margin:0}
+.giving h2{max-width:14ch;margin:0;padding-right:1rem;font-size:clamp(2rem,3vw,2.7rem);line-height:1.08}
+.giving ol{margin:0 0 1.2rem}
+.giving-actions{display:flex;align-items:center;gap:.8rem 1.4rem;flex-wrap:wrap;margin-top:1.5rem;font:500 .97rem/1.5 DM,Arial,sans-serif}
+.donate{display:flex;align-items:center;width:fit-content;min-height:44px;border-radius:2rem}
+#contribute .donate{margin-top:1rem}
+.donate:hover img{box-shadow:0 0 0 2px var(--ink);border-radius:2rem}
+@media(max-width:800px){
+  .giving section{display:block;padding-block:2.4rem}
+  .giving h2{max-width:none;padding:0;margin-bottom:1.1rem;text-wrap:balance}
 }
