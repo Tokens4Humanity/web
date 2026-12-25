@@ -8,13 +8,14 @@ async function verify(body, signature, secret) {
   return crypto.subtle.verify('HMAC',key,bytes,body)
 }
 
-export async function incoming(request, secret) {
+export async function incoming(request, secret, repoId) {
   if (request.method !== 'POST') return new Response(null,{status:405})
   const body = await request.arrayBuffer()
   if (!await verify(body,request.headers.get('x-hub-signature-256'),secret))
     return new Response(null,{status:403})
   if (request.headers.get('x-github-event') !== 'pull_request') return null
   const {action,repository:repo,pull_request:pr} = JSON.parse(new TextDecoder().decode(body))
+  if (repoId && String(repo?.id) !== repoId) return new Response(null,{status:403})
   if (repo?.owner?.id !== 372746998 || repo.private !== false || repo.fork !== false ||
       repo.name.toLowerCase() === 'web' || pr?.base?.repo?.id !== repo.id ||
       pr.base.ref !== 'main' || !pr.merged || !['closed','edited'].includes(action)) return null

@@ -34,7 +34,7 @@ function fixture() {
     const body=JSON.stringify({repository,pull_request:pr,action:opts.action||'closed'})
     const signature=createHmac('sha256',opts.key||secret).update(body).digest('hex')
     const headers={'X-Hub-Signature-256':'sha256='+signature,'X-GitHub-Event':opts.event||'pull_request'}
-    return worker.fetch(new Request(url+'/github',{method:'POST',body,headers}),env)
+    return worker.fetch(new Request(url+'/github'+(opts.path||''),{method:'POST',body,headers}),env)
   }
   return {get,send,env}
 }
@@ -69,4 +69,17 @@ test('an opt-out on an older PR hides later work across projects without leaking
   const data=await get()
   assert.deepEqual(data.contributors,[])
   assert.equal(data.hidden,undefined)
+})
+
+test('a project webhook can only submit merges for its own repository',async()=>{
+  const {send,get,env}=fixture()
+  const key='project-test-secret'
+  env.CONTRIBUTOR_WEBHOOK_SECRET_1511611238=key
+  const opts={key,path:'/1511611238',repo:{name:'babel',id:1511611238}}
+  assert.equal((await send(3,1,{...opts,key:secret})).status,403)
+  assert.equal((await send(3,1,{...opts,repo:{id:42}})).status,403)
+  assert.equal((await send(3,1,{...opts,path:'/42'})).status,403)
+  assert.deepEqual((await get()).contributors,[])
+  assert.equal((await send(3,1,opts)).status,200)
+  assert.equal((await get()).contributors[0].repo,'babel')
 })

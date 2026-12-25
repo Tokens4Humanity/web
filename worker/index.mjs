@@ -34,8 +34,9 @@ async function save(db,current,next,updated) {
   return result.meta.changes === 1
 }
 
-async function receive(request,env) {
-  const item = await incoming(request,env.CONTRIBUTOR_WEBHOOK_SECRET)
+async function receive(request,env,repoId) {
+  const secret = repoId ? env['CONTRIBUTOR_WEBHOOK_SECRET_'+repoId] : env.CONTRIBUTOR_WEBHOOK_SECRET
+  const item = await incoming(request,secret,repoId)
   if (item instanceof Response) return item
   if (!item) return new Response(null,{status:204})
   for (let attempt=0;attempt<8;attempt++) {
@@ -65,7 +66,8 @@ export async function publish(data, env) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
-    if (path === '/api/contributors/github') return receive(request,env)
+    const hook = path.match(/^\/api\/contributors\/github(?:\/([1-9]\d{0,15}))?$/)
+    if (hook) return receive(request,env,hook[1])
     if (path === '/api/contributors/sync') {
       if (request.method !== 'POST' || !(await authorized(request,env)))
         return new Response(null,{status:403})

@@ -92,6 +92,9 @@ function watchContributors() {
   document.addEventListener('visibilitychange', refresh);
 }
 
+const projectNames = new Map(Array.from(document.querySelectorAll('#projects h3 a'),
+  link => [link.href, link.textContent]));
+
 function renderRows(contributors) {
   const rows = [];
   for (const person of contributors) {
@@ -112,8 +115,9 @@ function renderRows(contributors) {
     profile.title = '@' + login + ' on GitHub';
     profile.textContent = name || '@' + login;
     const link = document.createElement('a');
-    link.href = 'https://github.com/Tokens4Humanity/' + repo + '/pull/' + pr;
-    link.textContent = repo === 'project-giza' ? 'Project Giza' : repo === 'geowatch' ? 'Geowatch' : repo;
+    const projectUrl = 'https://github.com/Tokens4Humanity/' + repo;
+    link.href = projectUrl + '/pull/' + pr;
+    link.textContent = projectNames.get(projectUrl) || repo;
     const merged = new Date(date).toLocaleDateString('en', {dateStyle:'medium',timeZone:'UTC'});
     link.title = 'Pull request #' + pr + ' by @' + login + ', merged ' + merged;
     link.setAttribute('aria-label',link.textContent + ' ' + link.title);

@@ -16,7 +16,7 @@ Read the [contribution guidelines](https://github.com/Tokens4Humanity/.github/bl
 
 GitHub sends signed pull request events to `https://tokens4humanity.com/api/contributors/github`. A merge into `main` updates the feed directly. The Worker uses the existing display name or GitHub handle and a cleaned-up PR title until the next scan. Visible pages check every minute and on return to the tab. Browser caching lasts 15 seconds.
 
-For immediate updates on a new project, configure an active repository webhook for pull requests only, using the URL above, JSON, TLS verification and the Worker's `CONTRIBUTOR_WEBHOOK_SECRET`. Keep this secret separate from the sync key. Run a full scan before enabling the first webhook to initialize historical opt-outs.
+For a new project, append `/<repository ID>` to the webhook URL and store a unique secret as `CONTRIBUTOR_WEBHOOK_SECRET_<repository ID>` in the Worker. Babel uses `/api/contributors/github/1511611238`. Configure the matching GitHub repository webhook for pull requests only, with JSON and TLS verification. The original URL uses `CONTRIBUTOR_WEBHOOK_SECRET` for existing projects. Keep webhook secrets separate from the sync key. Run a full scan before enabling the first webhook to initialize historical opt-outs.
 
 [Refresh contributor highlights](https://github.com/Tokens4Humanity/web/actions/workflows/contributors.yml) is scheduled at 17 and 47 minutes past each hour UTC. It reconciles missed events and includes new projects even without a webhook. Maintainers can run it on demand from Actions. Check the timestamp in the [public feed](https://tokens4humanity.com/api/contributors) after a run. Changes to the feed require no deployment.
 
