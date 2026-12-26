@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>https://tokens4humanity.com/sitemap-main.xml</loc>
-  </sitemap>
-</sitemapindex>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://tokens4humanity.com/</loc>
+  </url>
+  <url>
+    <loc>https://tokens4humanity.com/donate</loc>
+  </url>
+</urlset>

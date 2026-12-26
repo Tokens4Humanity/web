@@ -16,9 +16,9 @@ Read the [contribution guidelines](https://github.com/Tokens4Humanity/.github/bl
 
 ## Search indexing
 
-The [sitemap index](https://tokens4humanity.com/sitemap.xml) lists only [sitemap-main.xml](public/sitemap-main.xml). Keep the index URL in robots.txt and Google Search Console. Add each new public page on `tokens4humanity.com` to the main sitemap once, using its canonical HTTPS URL.
+The [live sitemap](https://tokens4humanity.com/sitemap.xml) lists each public page on `tokens4humanity.com` once. Add its canonical HTTPS URL directly to [public/sitemap.xml](public/sitemap.xml). Use the same sitemap URL in robots.txt and Google Search Console.
 
-Research projects maintain sitemaps on their own domains. Keep them out of this index, including during migrations. When a project launches, verify its HTTPS destination before updating the card in [public/index.html](public/index.html).
+Research projects maintain separate sitemaps on their own domains. When a project launches, verify its HTTPS destination before updating the card in [public/index.html](public/index.html).
 
 Run `node --test` before deployment. After deployment, run `python3 scripts/catalog.py > /tmp/tokens4humanity-pages.csv` to validate the live sitemap and export the main site URLs.
 
