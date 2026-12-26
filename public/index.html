@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="globe.svg?v=2">
   <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script defer src="page.js?v=7"></script>
 </head>
 <body id="top">
@@ -74,16 +74,42 @@
         <p>Imagine asking how the builders of the Great Pyramid moved a stone up a ramp. You could spend an evening working out the slope. A builder on the other side of the world might spot a problem you missed. How would the crew get back down past the next stone?</p>
         <p>That’s why we publish the model, the measurements and the failed attempts. The next person can start where we left off.</p>
       </section>
-      <section id="projects">
-        <h2>Open projects</h2>
-        <h3><a href="https://github.com/Tokens4Humanity/project-giza">Project Giza</a></h3>
-        <p>How did the builders of Khufu’s Great Pyramid get millions of stones into place? Try a route in the 3D model, check a measurement against an archaeological source, or <a href="https://github.com/Tokens4Humanity/project-giza/issues/15">pick a research question</a>. A simulation can show what was possible. Historical evidence helps us judge what actually happened.</p>
-        <h3><a href="https://github.com/Tokens4Humanity/geowatch">Geowatch</a></h3>
-        <p>When a river rises, can people tell how recent the latest reading is? Geowatch brings river levels, wildfires, power outages and public alerts together for Brazil and the United States. <a href="https://geo.tokens4humanity.com/">Open the map</a>, compare a gauge with its public source and <a href="https://github.com/Tokens4Humanity/geowatch/issues/new">report a discrepancy</a>.</p>
-        <h3 id="babel"><a href="https://github.com/Tokens4Humanity/babel">Babel</a></h3>
-        <p>How much can a single word change the meaning of a text? Babel studies the world’s most important manuscripts and how people have copied, translated and understood them over the centuries. <a href="https://github.com/Tokens4Humanity/babel#read-a-passage">Compare two versions of a passage</a> and see where their meanings diverge.</p>
-        <h3 id="taxdaq"><a href="https://github.com/Tokens4Humanity/taxdaq">TAXDAQ</a></h3>
-        <p>Where do our taxes go, and what do we get in return? TAXDAQ tracks how governments collect and spend public money. <a href="https://taxdaq.tokens4humanity.com/">Explore the tax clock</a> or <a href="https://taxdaq.tokens4humanity.com/correlation">compare countries</a> to see how tax revenue relates to outcomes like life expectancy.</p>
+      <section id="projects" aria-labelledby="project-title">
+        <h2 id="project-title">Open projects</h2>
+        <div class="projects-list">
+          <div class="project" id="project-giza">
+            <img class="drawing" src="giza.webp" width="864" height="432" loading="lazy" alt="">
+            <div class="detail">
+              <h3><a href="https://github.com/Tokens4Humanity/project-giza" aria-label="Project Giza on GitHub">Project Giza<img src="github.svg" width="18" height="18" alt=""></a></h3>
+              <p>How did builders move millions of stones into the Great Pyramid?</p>
+              <a class="explore" href="https://github.com/Tokens4Humanity/project-giza/issues/15">Pick a research question<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+            </div>
+          </div>
+          <div class="project" id="geowatch">
+            <img class="drawing" src="geowatch.webp" width="864" height="432" loading="lazy" alt="">
+            <div class="detail">
+              <h3><a href="https://github.com/Tokens4Humanity/geowatch" aria-label="Geowatch on GitHub">Geowatch<img src="github.svg" width="18" height="18" alt=""></a></h3>
+              <p>Can we spot floods and wildfires before they reach a community?</p>
+              <a class="explore" href="https://geo.tokens4humanity.com/">Open the map<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+            </div>
+          </div>
+          <div class="project" id="babel">
+            <img class="drawing" src="babel.webp" width="864" height="432" loading="lazy" alt="">
+            <div class="detail">
+              <h3><a href="https://github.com/Tokens4Humanity/babel" aria-label="Babel on GitHub">Babel<img src="github.svg" width="18" height="18" alt=""></a></h3>
+              <p>How did ancient texts change as people copied and translated them?</p>
+              <a class="explore" href="https://babel.tokens4humanity.com/">Compare manuscripts<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+            </div>
+          </div>
+          <div class="project" id="taxdaq">
+            <img class="drawing" src="taxdaq.webp" width="864" height="432" loading="lazy" alt="">
+            <div class="detail">
+              <h3><a href="https://github.com/Tokens4Humanity/taxdaq" aria-label="TAXDAQ on GitHub">TAXDAQ<img src="github.svg" width="18" height="18" alt=""></a></h3>
+              <p>Where do our taxes go, and what do we get in return?</p>
+              <a class="explore" href="https://taxdaq.tokens4humanity.com/">Explore the tax clock<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+            </div>
+          </div>
+        </div>
       </section>
       <section id="questions">
         <h2>Future questions</h2>

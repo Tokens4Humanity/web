@@ -161,3 +161,33 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
   .giving section{display:block;padding-block:2.4rem}
   .giving h2{max-width:none;padding:0;margin-bottom:1.1rem;text-wrap:balance}
 }
+
+/* Open projects */
+#projects {container-type:inline-size}
+.projects-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem}
+.project {position:relative;display:flex;flex-direction:column;background:#fffefa;border:1px solid #dedbd1;border-radius:1rem;padding:1.45rem;gap:1.35rem;scroll-margin:3.5rem;isolation:isolate;transition:border-color .18s,background-color .18s}
+.project .drawing {align-self:center;display:block;width:92%;height:auto;aspect-ratio:2/1;object-fit:contain;mix-blend-mode:multiply}
+#geowatch .drawing {mask-composite:intersect;mask-image:linear-gradient(to top,transparent,black 9%),linear-gradient(to left,transparent,black 7%)}
+.project .detail {display:flex;flex-direction:column;flex:1}
+.project h3 {margin:0;font:500 1.95rem/1.05 var(--serif);letter-spacing:-.03em}
+#projects .project a {text-decoration:none}
+#projects h3 a {color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:1rem;position:relative;z-index:1}
+#projects h3 a:hover {color:var(--accent)}
+.project h3 img {opacity:.68;position:relative;top:-.1em}
+.project p {font:400 1.035rem/1.46 DM,sans-serif;letter-spacing:-.01em;color:#484640;margin-top:.54rem;margin-bottom:1.05rem;text-wrap:pretty}
+#projects .explore {display:flex;align-items:center;gap:.45rem;margin-top:auto;font:550 .96rem/1.4 DM,sans-serif;color:var(--accent);letter-spacing:-.01em}
+.explore svg {width:.95em;height:.95em;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .18s}
+.explore:after {content:"";position:absolute;inset:0;border-radius:1rem}
+.project:has(.explore:focus-visible) {outline:2px solid var(--accent);outline-offset:3px}
+.project:has(.explore:focus-visible) .explore {outline:none}
+@media (hover:hover) {
+ .project:has(.explore:hover) {border-color:#b97458;background-color:#fff}
+ .explore:hover svg {transform:translate(2px,-2px)}
+}
+@media (prefers-reduced-motion:reduce){.project,.explore svg{transition:none}}
+@container(max-width:640px) {
+ .project {padding:1.15rem;gap:1rem}
+ .project p {font-size:1rem}
+ .project h3 {font-size:1.78rem}
+}
+@container(max-width:545px){.projects-list{grid-template-columns:1fr;gap:1rem}.project .drawing{max-width:18rem}}
