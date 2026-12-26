@@ -2,7 +2,7 @@
 
 The [homepage](https://tokens4humanity.com) introduces our open projects, highlights contributors and connects each research question to its [GitHub discussion](https://github.com/orgs/Tokens4Humanity/discussions/categories/ideas).
 
-[![The Tokens4Humanity manifesto, with a drawing of Giza and the Nile](docs/homepage.png)](https://tokens4humanity.com/)
+[![The Tokens4Humanity manifesto, with a satellite over Giza and the Nile](docs/homepage.png)](https://tokens4humanity.com/)
 
 ## Preview and contribute
 
