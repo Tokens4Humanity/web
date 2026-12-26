@@ -14,9 +14,13 @@ Read the [contribution guidelines](https://github.com/Tokens4Humanity/.github/bl
 
 ## Search indexing
 
-Submit [the global sitemap](https://tokens4humanity.com/sitemap.xml) once under the verified `tokens4humanity.com` Domain property in Google Search Console. [Google’s cross-site submission instructions](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap#cross-submit) cover ownership requirements. The root [robots.txt](public/robots.txt) also advertises the sitemap.
+Submit [the global sitemap index](https://tokens4humanity.com/sitemap.xml) under the verified `tokens4humanity.com` Domain property in Google Search Console. [Google’s cross-site submission instructions](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap#cross-submit) cover ownership requirements. The root [robots.txt](public/robots.txt) advertises the same URL.
 
-When launching or moving a project, update [public/sitemap.xml](public/sitemap.xml) and the project URLs in [the sitemap test](tests/sitemap.test.mjs). Include each public, indexable page once at its final HTTPS address. Check that each URL returns 200 without redirects and agrees with any canonical link. Omit API routes, assets, aliases and fragment-only views. Deploy the site after editing the sitemap. The submission URL stays the same.
+- Add main site pages to [sitemap-main.xml](public/sitemap-main.xml). Use the canonical HTTPS URL for each public page.
+- [Geowatch](https://geo.tokens4humanity.com/sitemap.xml) and [Babel](https://babel.tokens4humanity.com/sitemap.xml) generate their own page lists. New project pages appear through the index as soon as the project publishes its updated sitemap. No homepage deployment is needed for those additions.
+- For a new subdomain, add its page sitemap to [the index](public/sitemap.xml) and [the test](tests/sitemap.test.mjs). If it has multiple sitemaps, link each page list directly. Google does not support nested indexes. Leave out aliases, redirects, app fragments and API routes.
+
+Run `node --test` before deployment. After deployment, run `python3 scripts/catalog.py > /tmp/tokens4humanity-pages.csv` to validate the public XML files, count unique URLs by site and export the current catalog. This checks sitemap entries, not the indexing status of individual pages.
 
 ## Contributor highlights
 

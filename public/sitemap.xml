@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://tokens4humanity.com/</loc>
-  </url>
-  <url>
-    <loc>https://tokens4humanity.com/donate</loc>
-  </url>
-  <url>
-    <loc>https://geo.tokens4humanity.com/</loc>
-  </url>
-  <url>
-    <loc>https://babel.tokens4humanity.com/</loc>
-  </url>
-</urlset>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://tokens4humanity.com/sitemap-main.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://geo.tokens4humanity.com/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://babel.tokens4humanity.com/sitemap.xml</loc>
+  </sitemap>
+</sitemapindex>
