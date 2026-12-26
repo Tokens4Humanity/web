@@ -5,8 +5,8 @@ import {readFileSync, readdirSync} from 'node:fs'
 const assets = new URL('../public/', import.meta.url)
 const read = file => readFileSync(new URL(file, assets), 'utf8')
 
-test('robots.txt advertises the cross-site sitemap', () => {
-  assert.match(read('robots.txt'), /^Sitemap: https:\/\/tokens4humanity\.com\/sitemap\.xml$/im)
+test('robots.txt advertises only the main site sitemap index', () => {
+  assert.deepEqual(read('robots.txt').match(/^Sitemap:.*$/gim), ['Sitemap: https://tokens4humanity.com/sitemap.xml'])
 })
 
 function locations(file, root, entry) {
@@ -19,12 +19,9 @@ function locations(file, root, entry) {
   return new Set(urls)
 }
 
-test('the index delegates to the main site and all live project sitemaps', () => {
+test('the index lists only sitemap-main.xml', () => {
   assert.deepEqual(locations('sitemap.xml', 'sitemapindex', 'sitemap'), new Set([
-    'https://tokens4humanity.com/sitemap-main.xml',
-    'https://geo.tokens4humanity.com/sitemap.xml',
-    'https://babel.tokens4humanity.com/sitemap.xml',
-    'https://taxdaq.tokens4humanity.com/sitemap.xml'
+    'https://tokens4humanity.com/sitemap-main.xml'
   ]))
 })
 
@@ -35,6 +32,7 @@ test('the main sitemap includes each indexable page on the primary domain once',
     if (/<meta[^>]+name="robots"[^>]+noindex/i.test(html)) continue
     const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
     assert.ok(canonical, 'Missing canonical link in '+file)
+    assert.equal(new URL(canonical).origin, 'https://tokens4humanity.com')
     expected.add(canonical)
   }
   assert.deepEqual(locations('sitemap-main.xml', 'urlset', 'url'), expected)

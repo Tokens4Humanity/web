@@ -5,7 +5,9 @@ import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-INDEX = "https://tokens4humanity.com/sitemap.xml"
+HOST = "tokens4humanity.com"
+INDEX = f"https://{HOST}/sitemap.xml"
+MAIN = f"https://{HOST}/sitemap-main.xml"
 NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 MAX_BYTES = 50 * 1024 * 1024
 
@@ -29,27 +31,20 @@ def locations(address, root, item):
         parts = urlsplit(url)
         if (child.tag != NS + item or parts.scheme != "https" or parts.fragment
                 or parts.username or parts.password or parts.port
-                or not (parts.netloc == "tokens4humanity.com"
-                        or parts.netloc.endswith(".tokens4humanity.com"))):
+                or parts.netloc != HOST):
             raise ValueError(f"Invalid entry in {address}: {url}")
         yield url
 
 
 def catalog():
-    maps, pages = set(), set()
-    for sitemap in locations(INDEX, "sitemapindex", "sitemap"):
-        if sitemap in maps:
-            raise ValueError(f"Duplicate sitemap: {sitemap}")
-        maps.add(sitemap)
-        host = urlsplit(sitemap).netloc
-        start = len(pages)
-        for url in locations(sitemap, "urlset", "url"):
-            parts = urlsplit(url)
-            if parts.netloc != host or url in pages:
-                raise ValueError(f"Duplicate or wrong host in {sitemap}: {url}")
-            pages.add(url)
-            yield host, parts.path.strip("/").split("/")[0] or "/", url
-        print(f"{host}: {len(pages) - start:,}", file=sys.stderr)
+    if list(locations(INDEX, "sitemapindex", "sitemap")) != [MAIN]:
+        raise ValueError(f"{INDEX} must list only {MAIN}")
+    pages = set()
+    for url in locations(MAIN, "urlset", "url"):
+        if url in pages:
+            raise ValueError(f"Duplicate URL in {MAIN}: {url}")
+        pages.add(url)
+        yield HOST, urlsplit(url).path.strip("/").split("/")[0] or "/", url
     print(f"Total: {len(pages):,}", file=sys.stderr)
 
 
