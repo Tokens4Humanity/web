@@ -19,11 +19,12 @@ function locations(file, root, entry) {
   return new Set(urls)
 }
 
-test('the index delegates to the main site and both live project sitemaps', () => {
+test('the index delegates to the main site and all live project sitemaps', () => {
   assert.deepEqual(locations('sitemap.xml', 'sitemapindex', 'sitemap'), new Set([
     'https://tokens4humanity.com/sitemap-main.xml',
     'https://geo.tokens4humanity.com/sitemap.xml',
-    'https://babel.tokens4humanity.com/sitemap.xml'
+    'https://babel.tokens4humanity.com/sitemap.xml',
+    'https://taxdaq.tokens4humanity.com/sitemap.xml'
   ]))
 })
 

@@ -2,6 +2,8 @@
 
 The [homepage](https://tokens4humanity.com) introduces our open projects, highlights contributors and connects each research question to its [GitHub discussion](https://github.com/orgs/Tokens4Humanity/discussions/categories/ideas).
 
+[![The Tokens4Humanity manifesto, with a drawing of Giza and the Nile](docs/homepage.png)](https://tokens4humanity.com/)
+
 ## Preview and contribute
 
 Run `python3 -m http.server 5198 --bind 127.0.0.1 --directory public` and open [the local homepage](http://127.0.0.1:5198/). No build step is needed. The local page reads the same public contributor feed as production.
@@ -17,7 +19,7 @@ Read the [contribution guidelines](https://github.com/Tokens4Humanity/.github/bl
 Submit [the global sitemap index](https://tokens4humanity.com/sitemap.xml) under the verified `tokens4humanity.com` Domain property in Google Search Console. [Google’s cross-site submission instructions](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap#cross-submit) cover ownership requirements. The root [robots.txt](public/robots.txt) advertises the same URL.
 
 - Add main site pages to [sitemap-main.xml](public/sitemap-main.xml). Use the canonical HTTPS URL for each public page.
-- [Geowatch](https://geo.tokens4humanity.com/sitemap.xml) and [Babel](https://babel.tokens4humanity.com/sitemap.xml) generate their own page lists. New project pages appear through the index as soon as the project publishes its updated sitemap. No homepage deployment is needed for those additions.
+- [Geowatch](https://geo.tokens4humanity.com/sitemap.xml), [Babel](https://babel.tokens4humanity.com/sitemap.xml) and [TAXDAQ](https://taxdaq.tokens4humanity.com/sitemap.xml) generate their own page lists. New project pages appear through the index as soon as the project publishes its updated sitemap. No homepage deployment is needed for those additions.
 - For a new subdomain, add its page sitemap to [the index](public/sitemap.xml) and [the test](tests/sitemap.test.mjs). If it has multiple sitemaps, link each page list directly. Google does not support nested indexes. Leave out aliases, redirects, app fragments and API routes.
 
 Run `node --test` before deployment. After deployment, run `python3 scripts/catalog.py > /tmp/tokens4humanity-pages.csv` to validate the public XML files, count unique URLs by site and export the current catalog. This checks sitemap entries, not the indexing status of individual pages.
