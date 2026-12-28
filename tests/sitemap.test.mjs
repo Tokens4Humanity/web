@@ -4,9 +4,10 @@ import {readFileSync, readdirSync} from 'node:fs'
 
 const assets = new URL('../public/', import.meta.url)
 const read = file => readFileSync(new URL(file, assets), 'utf8')
+const origin = 'https://tokens4humanity.com'
 
 test('robots.txt advertises only the main site sitemap', () => {
-  assert.deepEqual(read('robots.txt').match(/^Sitemap:.*$/gim), ['Sitemap: https://tokens4humanity.com/sitemap.xml'])
+  assert.deepEqual(read('robots.txt').match(/^Sitemap:.*$/gim), ['Sitemap: ' + origin + '/sitemap.xml'])
 })
 
 test('the site publishes one sitemap with a direct list of URLs', () => {
@@ -17,18 +18,35 @@ test('the site publishes one sitemap with a direct list of URLs', () => {
   assert.doesNotMatch(xml, /<sitemap/i)
 })
 
+function canonicalFor(file, html) {
+  const head = html.split(/<\/head>/i)[0].replace(/<!--[\s\S]*?-->/g, '')
+  if (/<meta\b(?=[^>]*\bname=["']robots["'])[^>]*\b(?:noindex|none)\b/i.test(head) ||
+      /<meta\b[^>]*http-equiv=["']refresh["']/i.test(head)) return null
+  const links = [...head.matchAll(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*\bhref=["']([^"']+)["']/gi)]
+  assert.equal(links.length, 1, 'Expected one canonical link in ' + file)
+  const path = '/' + file.replaceAll('\\', '/').replace(/(^|\/)index\.html$/i, '$1').replace(/\.html$/i, '')
+  const expected = new URL(path, origin).href
+  assert.equal(links[0][1], expected, 'Incorrect canonical in ' + file)
+  return expected
+}
+
+test('nested files, directory indexes and noindex pages follow asset routing', () => {
+  const link = path => '<link href="' + origin + path + '" rel="canonical">'
+  assert.equal(canonicalFor('lab/plot.html', link('/lab/plot')), origin + '/lab/plot')
+  assert.equal(canonicalFor('lab/index.html', link('/lab/')), origin + '/lab/')
+  assert.equal(canonicalFor('draft.html', '<meta content="noindex" name="robots">'), null)
+  assert.throws(() => canonicalFor('lab/new.html', link('/')), /Incorrect canonical/)
+})
+
 test('the main sitemap includes each indexable page on the primary domain once', () => {
-  const expected = new Set()
-  for (const file of readdirSync(assets).filter(name => name.endsWith('.html'))) {
-    const html = read(file)
-    if (/<meta[^>]+name="robots"[^>]+noindex/i.test(html)) continue
-    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
-    assert.ok(canonical, 'Missing canonical link in '+file)
-    assert.equal(new URL(canonical).origin, 'https://tokens4humanity.com')
-    expected.add(canonical)
+  const expected = []
+  for (const file of readdirSync(assets, {recursive: true}).filter(name => /\.html?$/i.test(name))) {
+    const canonical = canonicalFor(file, read(file))
+    if (canonical) expected.push(canonical)
   }
   const xml = read('sitemap.xml')
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1])
   assert.equal(xml.split('<url>').length - 1, urls.length)
-  assert.deepEqual(urls.sort(), [...expected].sort())
+  assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap entry')
+  assert.deepEqual(urls.sort(), expected.sort())
 })
