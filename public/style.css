@@ -120,12 +120,12 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
 .credit-project{font-size:.92rem;color:var(--accent)}
 .credit-project:hover,.person:hover,.credit-fallback a:hover{text-decoration:underline;text-underline-offset:.2em}
 .credit-controls:not([hidden]){display:flex;gap:.55rem;margin-top:1.2rem}
-.credit-controls button{display:grid;place-items:center;width:2.6rem;height:2.6rem;background:none;border:1px solid var(--line);border-radius:50%;color:var(--ink);cursor:pointer}
-.credit-controls svg{width:1.28rem;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-.credit-controls button[aria-disabled=true]{opacity:.38;cursor:default}
-.credit-controls button[aria-disabled=false]:hover{border-color:var(--accent);color:var(--accent)}
-.credit-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.credit-controls [role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:is(.credit-controls,.project-controls) button{display:grid;place-items:center;width:2.6rem;height:2.6rem;background:none;border:1px solid var(--line);border-radius:50%;color:var(--ink);cursor:pointer}
+:is(.credit-controls,.project-controls) svg{width:1.28rem;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+:is(.credit-controls,.project-controls) button[aria-disabled=true]{opacity:.38;cursor:default}
+:is(.credit-controls,.project-controls) button[aria-disabled=false]:hover{border-color:var(--accent);color:var(--accent)}
+:is(.credit-controls,.project-controls) button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:is(.credit-controls,.project-controls) [role=status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:no-preference){#people{scroll-behavior:smooth}}
 .credit-fallback{color:var(--accent)}
 @media(max-width:1100px){
@@ -191,3 +191,37 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
  .project h3 {font-size:1.78rem}
 }
 @container(max-width:545px){.projects-list{grid-template-columns:1fr;gap:1rem}.project .drawing{max-width:18rem}}
+
+.opening>div {container-type:inline-size}
+.opening h1 {font-size:clamp(1.7rem,8.2cqw,3.35rem);word-spacing:normal;text-wrap:balance;line-height:1.12}
+@media(max-width:800px){
+ .opening h1 {font-size:clamp(1.5rem,8.35cqw,3.3rem)}
+}
+.project-heading {display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:1.45rem}
+.project-heading h2 {margin:0}
+.project-controls:not([hidden]) {display:flex;gap:.5rem}
+.projects-list.carousel {
+ --preview:min(15rem,11vw + max(0px,34vw - 27.2rem));
+ --overhang:var(--preview);
+ --gap:1.2rem;
+ position:relative;grid-template-columns:none;grid-template-rows:repeat(2,1fr);
+ grid-auto-flow:column;grid-auto-columns:calc((100% - var(--gap))/2);gap:var(--gap);
+ margin-right:calc(-1 * var(--overhang));padding-right:var(--preview);
+ scroll-padding-right:var(--preview);overflow-x:auto;overscroll-behavior-inline:contain;
+ scroll-snap-type:x mandatory;scrollbar-width:none;
+}
+.carousel::-webkit-scrollbar {display:none}
+.carousel.has-preview:has(.project:last-child[inert]) {cursor:pointer}
+.carousel .project {scroll-snap-align:start;scroll-margin-inline:0}
+.carousel .project:has(.explore:focus-visible) {outline-offset:-3px}
+.carousel.has-preview {mask-image:linear-gradient(to right,black calc(100% - var(--preview)),transparent)}
+@media(prefers-reduced-motion:no-preference){.projects-list.carousel{scroll-behavior:smooth}}
+@media(max-width:1050px){.projects-list.carousel{--preview:9vw;--overhang:5vw}}
+@media(max-width:800px){.projects-list.carousel{--preview:12cqw;--overhang:4vw}}
+@container(max-width:545px){
+ .project-heading {margin-bottom:1.1rem}
+ .project-heading h2 {font-size:min(9.7cqw,2.3rem)}
+ .project-controls:not([hidden]) {gap:.35rem}
+ .project-controls button {width:2.4rem;height:2.4rem}
+ .projects-list.carousel {grid-auto-columns:100%;--gap:.85rem;--preview:16cqw}
+}
