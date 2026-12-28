@@ -131,3 +131,68 @@ function renderRows(contributors) {
   return rows;
 }
 watchContributors();
+
+function setupProjects() {
+  const section = document.querySelector('#projects');
+  const list = section.querySelector('.projects-list');
+  const cards = [...list.children];
+  const controls = section.querySelector('.project-controls');
+  const [back, next] = controls.querySelectorAll('button');
+  const status = controls.querySelector('[role=status]');
+  if (cards.length < 3) return;
+  list.classList.add('carousel');
+  section.setAttribute('aria-roledescription', 'carousel');
+
+  // Native snapping keeps touch and trackpad gestures in sync with the arrows.
+  const columns = cards.filter((_, i) => i % 2 === 0);
+  let index = 0, visible = 0, step = 0;
+  function select(column) {
+    index = column;
+    const shown = cards.slice(index * 2, (index + visible) * 2);
+    back.setAttribute('aria-disabled', String(index === 0));
+    next.setAttribute('aria-disabled', String(index + visible >= columns.length));
+    for (const card of cards) card.inert = !shown.includes(card);
+    status.textContent = 'Showing ' + shown.map(card => card.querySelector('h3').textContent).join(', ');
+  }
+  function move(delta) {
+    const target = index + delta;
+    if (target < 0 || target + visible > columns.length) return;
+    if (list.contains(document.activeElement)) (delta > 0 ? next : back).focus({preventScroll:true});
+    list.scrollTo({left:step * target});
+  }
+  function layout() {
+    step = columns[1].offsetLeft - columns[0].offsetLeft;
+    visible = columns.length - Math.round((list.scrollWidth - list.clientWidth) / step);
+    controls.hidden = visible >= columns.length;
+    list.classList.toggle('has-preview', !controls.hidden);
+    select(Math.min(index, columns.length - visible));
+    list.scrollTo({left:index * step, behavior:'instant'});
+  }
+  function revealHash() {
+    const card = cards.findIndex(item => '#' + item.id === location.hash);
+    if (card < 0) return;
+    select(Math.min(Math.floor(card / 2), columns.length - visible));
+    list.scrollTo({left:index * step, behavior:'instant'});
+  }
+  back.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  list.addEventListener('click', event => {
+    // The faded cards are inert until they slide into view.
+    const preview = columns[index + visible];
+    if (preview && event.target === list && event.clientX >= preview.getBoundingClientRect().left) move(1);
+  });
+  section.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowRight','ArrowLeft'].includes(event.key)) return;
+    event.preventDefault();
+    move(event.key === 'ArrowRight' ? 1 : -1);
+  });
+  list.addEventListener('scroll', () => {
+    const current = Math.max(0, Math.min(columns.length - visible, Math.round(list.scrollLeft / step)));
+    if (current !== index) select(current);
+  }, {passive:true});
+  layout();
+  revealHash();
+  new ResizeObserver(layout).observe(list);
+  addEventListener('hashchange', revealHash);
+}
+setupProjects();

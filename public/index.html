@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="globe.svg?v=2">
   <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=8">
-  <script defer src="page.js?v=7"></script>
+  <link rel="stylesheet" href="style.css?v=9">
+  <script defer src="page.js?v=8"></script>
 </head>
 <body id="top">
 <a class="skip" href="#idea">Skip to the manifesto</a>
@@ -30,7 +30,7 @@
 <main class="wrap">
   <div class="opening">
     <div>
-      <h1>Our Manifesto</h1>
+      <h1>Humanity’s Open Questions</h1>
       <p class="deck">An open-source community putting AI tokens to work on humanity’s hardest questions.</p>
       <div class="author">
         <img src="igor.webp" width="62" height="62" alt="">
@@ -56,7 +56,7 @@
     </div>
     <div class="credits">
       <div id="people" role="group" aria-label="Latest merged pull requests"></div>
-      <p class="credit-fallback"><a href="https://github.com/Tokens4Humanity/project-giza/blob/main/CONTRIBUTORS.md">Project Giza credits</a> · <a href="https://github.com/Tokens4Humanity/geowatch/blob/main/CONTRIBUTORS.md">Geowatch credits</a> · <a href="https://github.com/Tokens4Humanity/babel/graphs/contributors">Babel credits</a> · <a href="https://github.com/Tokens4Humanity/taxdaq/graphs/contributors">TAXDAQ credits</a></p>
+      <p class="credit-fallback"><a href="https://github.com/Tokens4Humanity/project-giza/blob/main/CONTRIBUTORS.md">Project Giza credits</a> · <a href="https://github.com/Tokens4Humanity/geowatch/blob/main/CONTRIBUTORS.md">Geowatch credits</a> · <a href="https://github.com/Tokens4Humanity/babel/graphs/contributors">Babel credits</a> · <a href="https://github.com/Tokens4Humanity/taxdaq/graphs/contributors">TAXDAQ credits</a> · <a href="https://github.com/Tokens4Humanity/livewar/graphs/contributors">LiveWar credits</a> · <a href="https://github.com/Tokens4Humanity/via-appia/graphs/contributors">Via Appia credits</a></p>
     </div>
   </section>
   <div class="reading">
@@ -75,14 +75,29 @@
         <p>That’s why we publish the model, the measurements and the failed attempts. The next person can start where we left off.</p>
       </section>
       <section id="projects" aria-labelledby="project-title">
-        <h2 id="project-title">Open projects</h2>
-        <div class="projects-list">
+        <div class="project-heading">
+          <h2 id="project-title">Open projects</h2>
+          <div class="project-controls" hidden>
+            <button type="button" aria-controls="project-list" aria-label="Previous projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <button type="button" aria-controls="project-list" aria-label="Next projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+            <span role="status"></span>
+          </div>
+        </div>
+        <div class="projects-list" id="project-list">
           <div class="project" id="project-giza">
             <img class="drawing" src="giza.webp" width="864" height="432" loading="lazy" alt="">
             <div class="detail">
               <h3><a href="https://github.com/Tokens4Humanity/project-giza" aria-label="Project Giza on GitHub">Project Giza<img src="github.svg" width="18" height="18" alt=""></a></h3>
               <p>How did builders move millions of stones into the Great Pyramid?</p>
               <a class="explore" href="https://github.com/Tokens4Humanity/project-giza/issues/15">Pick a research question<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+            </div>
+          </div>
+          <div class="project" id="livewar">
+            <img class="drawing" src="livewar.webp" width="864" height="432" loading="lazy" alt="">
+            <div class="detail">
+              <h3><a href="https://github.com/Tokens4Humanity/livewar" aria-label="LiveWar on GitHub">LiveWar<img src="github.svg" alt="" width="19" height="19"></a></h3>
+              <p>How do accounts of the same conflict differ across sources?</p>
+              <a class="explore" href="https://livewar.org/">Explore the conflict map<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
             </div>
           </div>
           <div class="project" id="geowatch">
@@ -93,6 +108,14 @@
               <a class="explore" href="https://geowatch.cc/">Open the map<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
             </div>
           </div>
+          <div class="project" id="taxdaq">
+            <img class="drawing" src="taxdaq.webp" width="864" height="432" loading="lazy" alt="">
+            <div class="detail">
+              <h3><a href="https://github.com/Tokens4Humanity/taxdaq" aria-label="TAXDAQ on GitHub">TAXDAQ<img src="github.svg" width="18" height="18" alt=""></a></h3>
+              <p>Where do our taxes go, and what do we get in return?</p>
+              <a class="explore" href="https://taxdaq.org/">Explore the tax clock<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+            </div>
+          </div>
           <div class="project" id="babel">
             <img class="drawing" src="babel.webp" width="864" height="432" loading="lazy" alt="">
             <div class="detail">
@@ -101,12 +124,12 @@
               <a class="explore" href="https://babel.ac/">Compare manuscripts<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
             </div>
           </div>
-          <div class="project" id="taxdaq">
-            <img class="drawing" src="taxdaq.webp" width="864" height="432" loading="lazy" alt="">
+          <div class="project" id="via-appia">
+            <img class="drawing" src="via-appia.webp" width="864" height="432" loading="lazy" alt="">
             <div class="detail">
-              <h3><a href="https://github.com/Tokens4Humanity/taxdaq" aria-label="TAXDAQ on GitHub">TAXDAQ<img src="github.svg" width="18" height="18" alt=""></a></h3>
-              <p>Where do our taxes go, and what do we get in return?</p>
-              <a class="explore" href="https://taxdaq.org/">Explore the tax clock<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a>
+              <h3><a href="https://github.com/Tokens4Humanity/via-appia" aria-label="Via Appia on GitHub">Via Appia<img src="github.svg" alt="" width="19" height="19"></a></h3>
+              <p>Can we eliminate traffic jams without building a single new road?</p>
+              <a class="explore" href="https://patrickpassosb.github.io/santo-andre-traffic/web/?lang=en">Try the traffic simulation<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
             </div>
           </div>
         </div>
@@ -119,7 +142,6 @@
         <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/5">Did we land on the Moon?</a></strong> Yes. How much of Apollo 11’s descent can we reconstruct independently? Start with <a href="https://www.jb.man.ac.uk/multimedia/images/apollo11-eagle.html">Jodrell Bank’s tracking records</a> and compare the timing with NASA’s mission log.</p>
         <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/4">Fourier analysis.</a></strong> Can we recover the signal of two black holes merging from <a href="https://gwosc.org/s/events/GW150914/GW150914_tutorial.html">public LIGO data</a> without knowing the waveform in advance? Use Fourier analysis to separate the signal from noise in both detectors, estimate the delay between them and test how often noise alone produces a match.</p>
         <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/3">Political spectrum test.</a></strong> Can a single left–right score capture what someone believes? Build a test that maps views across several dimensions, shows how each answer affects the result and lets people see what changes when a question is reworded.</p>
-        <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/2">Traffic.</a></strong> Can we eliminate traffic jams without building a single new road?</p>
         <p><strong><a href="https://github.com/orgs/Tokens4Humanity/discussions/1">Energy.</a></strong> Can we predict major power outages before they happen using public data?</p>
         <p>If you have a question of your own, <a href="https://github.com/orgs/Tokens4Humanity/discussions/new?category=ideas">propose an investigation</a> with a source and a first test.</p>
       </section>
