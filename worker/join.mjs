@@ -1,6 +1,5 @@
 const site = 'https://tokens4humanity.com'
 const callback = site + '/api/join/callback'
-const topics = ['project-giza','geowatch','livewar','taxdaq','babel','via-appia','pricecast']
 const utf = new TextEncoder()
 const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 const decode = s => Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')), c=>c.charCodeAt(0))
@@ -92,9 +91,9 @@ export async function join(request,env) {
   }
   if(path==='' && get) {
     if(!who?.id) return json({signedIn:false})
-    const row=await env.DB.prepare('SELECT email,interests,spotlight FROM community_members WHERE github_id=?').bind(who.id).first()
+    const row=await env.DB.prepare('SELECT email,spotlight FROM community_members WHERE github_id=?').bind(who.id).first()
     return json({signedIn:true,login:who.login,emails:who.emails,member:!!row,
-      selected:who.emails.indexOf(row?.email),interests:row?JSON.parse(row.interests):[],spotlight:!!row?.spotlight})
+      selected:who.emails.indexOf(row?.email),spotlight:!!row?.spotlight})
   }
   if(!post||!same||request.headers.get('content-type')!=='application/json') return json({},403)
   const clear={'set-cookie':cookie()}
@@ -107,16 +106,15 @@ export async function join(request,env) {
   if(path!==''||Number(request.headers.get('content-length'))>2048) return json({},400)
   const data=await request.json().catch(()=>null)
   if(data?.subscribe!==true||typeof data.spotlight!=='boolean'||!Number.isInteger(data.selected)||
-     !who.emails[data.selected]||!Array.isArray(data.interests)||data.interests.length>topics.length||
-     data.interests.some(k=>!topics.includes(k))) return json({error:'Choose a verified address and confirm your subscription.'},400)
+     !who.emails[data.selected]) return json({error:'Choose a verified address and confirm your subscription.'},400)
   try {
     await env.DB.prepare(`INSERT INTO community_members
-      (github_id,login,email,interests,spotlight,consent_version,unsubscribe_key)
-      VALUES (?,?,?,?,?,'research-v1',?)
+      (github_id,login,email,spotlight,consent_version,unsubscribe_key)
+      VALUES (?,?,?,?,'research-v2',?)
       ON CONFLICT(github_id) DO UPDATE SET login=excluded.login,email=excluded.email,
-      interests=excluded.interests,spotlight=excluded.spotlight,updated_at=CURRENT_TIMESTAMP,
+      spotlight=excluded.spotlight,updated_at=CURRENT_TIMESTAMP,
       consent_version=excluded.consent_version,unsubscribe_key=CASE WHEN email=excluded.email THEN unsubscribe_key ELSE excluded.unsubscribe_key END`)
-      .bind(who.id,who.login,who.emails[data.selected],JSON.stringify([...new Set(data.interests)]),Number(data.spotlight),random()).run()
+      .bind(who.id,who.login,who.emails[data.selected],Number(data.spotlight),random()).run()
   } catch(e) {
     if(String(e).includes('UNIQUE constraint failed')) return json({error:'Choose another verified address or contact the maintainers.'},409)
     throw e

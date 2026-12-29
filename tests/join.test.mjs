@@ -11,6 +11,7 @@ const db=new DatabaseSync(':memory:')
 db.exec(readFileSync(new URL('../migrations/0003_members.sql',import.meta.url),'utf8'))
 db.exec('CREATE TABLE homepage(id INTEGER PRIMARY KEY,checked_at TEXT,snapshot TEXT)')
 db.exec(readFileSync(new URL('../migrations/0004_directory.sql',import.meta.url),'utf8'))
+db.exec(readFileSync(new URL('../migrations/0005_pr_projects.sql',import.meta.url),'utf8'))
 const snapshot={hidden:[9],contributors:[{id:7,login:'alice',pr:4,prId:55,summary:'Helped',repo:'babel',email:'private',sha:'test',history:{count:3,projects:['babel']}},{id:8,login:'bob'}]}
 db.prepare('INSERT INTO homepage VALUES(1,?,?)').run('now',JSON.stringify(snapshot))
 env.DB={prepare(sql){
@@ -18,7 +19,7 @@ env.DB={prepare(sql){
   let params=[]
   return {bind(...values){params=values;return this},first:()=>stmt.get(...params),run:()=>stmt.run(...params),all:()=>({results:stmt.all(...params)})}
 }}
-const fields={selected:0,subscribe:true,spotlight:true,interests:['babel']}
+const fields={selected:0,subscribe:true,spotlight:true}
 const api=(path='',cookie='',data,site=origin)=>worker.fetch(new Request(endpoint+path,{
   method:data?'POST':'GET',headers:{cookie,origin:site,'content-type':'application/json'},body:JSON.stringify(data)
 }),env)
@@ -51,20 +52,26 @@ test('GitHub sign-in, explicit membership, feed, preferences and unsubscribe',as
   const user=await (await api('',cookie)).json()
   assert.deepEqual(user.emails,['alice@example.org'])
   assert.equal(user.member,false)
+  assert.ok(!('interests' in user))
   assert.deepEqual(await feed(),[])
   assert.equal((await api('',cookie+'x',fields)).status,401)
   assert.equal((await api('',cookie,fields,'https://other.invalid')).status,403)
-  for(const data of [{subscribe:false},{selected:1},{interests:['unknown']}]){
+  for(const data of [{subscribe:false},{selected:1},{spotlight:null}]){
     assert.equal((await api('',cookie,{...fields,...data})).status,400)
   }
   assert.equal((await api('',cookie,{...fields,spotlight:false})).status,200)
   assert.deepEqual(await feed(),[])
-  assert.equal((await api('',cookie,{...fields,id:8,email:'forged@example.org'})).status,200)
+  assert.equal((await api('',cookie,{...fields,interests:['geowatch'],id:8,email:'forged@example.org'})).status,200)
   assert.deepEqual(await feed(),[{id:7,login:'alice',pr:4,summary:'Helped',repo:'babel'}])
   const row=db.prepare('SELECT * FROM community_members').get()
   assert.equal(row.email,'alice@example.org')
   assert.equal(row.github_id,7)
-  assert.equal(db.prepare('SELECT merged_prs FROM community_directory').get().merged_prs,3)
+  assert.ok(!('interests' in row))
+  assert.equal(row.consent_version,'research-v2')
+  const directory=db.prepare('SELECT * FROM community_directory').get()
+  assert.equal(directory.merged_prs,3)
+  assert.deepEqual(JSON.parse(directory.projects),['babel'])
+  assert.ok(!('interests' in directory))
   const remove='/unsubscribe?key='+row.unsubscribe_key
   await api(remove)
   assert.equal((await feed()).length,1)

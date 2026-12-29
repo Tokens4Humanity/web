@@ -42,7 +42,7 @@ el('remove').onclick=run(async()=>{
 })
 el('signup').onsubmit=run(async()=>{
   const result=await request('',{selected:el('email').selectedIndex,subscribe:el('subscribe').checked,
-    spotlight:el('spot').checked,interests:[...document.querySelectorAll('.topics input:checked')].map(e=>e.value)})
+    spotlight:el('spot').checked})
   done('You’re subscribed.',result.spotlight?'Your latest eligible merged pull request can appear on the homepage. Previous requests to stay off the homepage still apply.':'Your profile will stay out of the homepage spotlight. You can change this here anytime.')
 })
 run(async()=>{
@@ -61,7 +61,6 @@ run(async()=>{
     el('submit').textContent='Save preferences'
     el('subscribe').checked=true
     el('spot').checked=user.spotlight
-    for(const box of document.querySelectorAll('.topics input'))box.checked=user.interests.includes(box.value)
   }
   show('account')
 })()

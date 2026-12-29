@@ -14,8 +14,8 @@
   <link rel="icon" type="image/svg+xml" href="/globe.svg?v=2">
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=10">
-  <link rel="stylesheet" href="/join.css">
-  <script defer src="/join.js"></script>
+  <link rel="stylesheet" href="/join.css?v=2">
+  <script defer src="/join.js?v=2"></script>
 </head>
 <body id="top">
 <a class="skip" href="#membership">Skip to membership</a>
@@ -37,7 +37,7 @@
   <div class="membership">
     <section id="intro">
       <h2>Humanity’s Open Questions</h2>
-      <p>Members subscribe to our email newsletter. Every two weeks, we’ll share new findings, failed experiments and open questions across our projects.</p>
+      <p>We email members about major developments across our research projects.</p>
       <p>Have a merged pull request? Use the same GitHub account to feature your latest contribution on our <a href="/#contributors">homepage</a>.</p>
       <a class="button" href="/api/join/start"><img src="/github.svg" width="20" height="20" alt="">Continue with GitHub</a>
       <p class="fine">Choose a verified email on the next screen. Signing in alone won’t subscribe you.</p>
@@ -49,21 +49,8 @@
       <form id="signup">
         <label for="email">Verified GitHub email</label>
         <select id="email" required></select>
-        <fieldset>
-          <legend>Which projects interest you?</legend>
-          <p class="fine">Leave these blank for all projects.</p>
-          <div class="topics">
-            <label><input type="checkbox" value="project-giza">Project Giza</label>
-            <label><input type="checkbox" value="geowatch">Geowatch</label>
-            <label><input type="checkbox" value="livewar">LiveWar</label>
-            <label><input type="checkbox" value="taxdaq">TAXDAQ</label>
-            <label><input type="checkbox" value="babel">Babel</label>
-            <label><input type="checkbox" value="via-appia">Via Appia</label>
-            <label><input type="checkbox" value="pricecast">PriceCast</label>
-          </div>
-        </fieldset>
         <label class="choice"><input id="spot" type="checkbox"><span>Show my GitHub profile and latest merged project PR on the homepage.</span></label>
-        <label class="choice"><input id="subscribe" type="checkbox" required><span>I subscribe to research emails every two weeks. This is required for membership.</span></label>
+        <label class="choice"><input id="subscribe" type="checkbox" required><span>I subscribe to email updates about major developments in our research. This is required for membership.</span></label>
         <button id="submit" class="button">Join and subscribe</button>
       </form>
       <p id="noemail" hidden>Add a <a href="https://github.com/settings/emails">verified email on GitHub</a>, then sign in again.</p>
@@ -82,7 +69,7 @@
       <a class="cancel" href="/join">Back to membership</a>
     </section>
     <p id="error" role="alert" hidden></p>
-    <p id="policy" class="fine">We store your GitHub ID, username, chosen email and preferences privately. Unsubscribe here or in any newsletter to leave and end your spotlight. You can always contribute on GitHub without joining.</p>
+    <p id="policy" class="fine">We store your GitHub ID, username, chosen email and spotlight preference privately. You can unsubscribe anytime using the link in any newsletter. You can always contribute on GitHub without joining.</p>
   </div>
 </main>
 <footer class="wrap">

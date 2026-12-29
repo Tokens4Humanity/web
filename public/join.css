@@ -11,11 +11,9 @@
 .membership .fine{font:400 .94rem/1.5 DM,sans-serif;color:var(--muted);margin-top:.85rem}
 #policy{border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.55rem}
 select{font:inherit;width:100%;margin-top:.4rem;border:1px solid #98948b;border-radius:.5rem;padding:.65rem;background:white;color:var(--ink)}
-fieldset{padding:0 0 1.1rem;border:none;border-bottom:1px solid var(--line);margin:1.5rem 0 1.1rem}
-legend,label[for=email]{font-weight:600;padding:0}
-fieldset .fine{margin:.15rem 0 .7rem!important}
-.topics{display:grid;grid-template-columns:1fr 1fr;gap:.45rem 1rem}
-.choice,.topics label{cursor:pointer;display:flex;gap:.6rem;align-items:flex-start;font-size:1rem}
+label[for=email]{font-weight:600;padding:0}
+select+.choice{margin-top:1.35rem}
+.choice{cursor:pointer;display:flex;gap:.6rem;align-items:flex-start;font-size:1rem}
 .choice+.choice{margin-top:.9rem}
 input[type=checkbox]{flex:none;width:1.12rem;height:1.12rem;accent-color:var(--accent);margin:.21rem 0 0}
 .identity{margin-bottom:1.25rem;font-size:1rem;overflow-wrap:anywhere}
@@ -32,8 +30,6 @@ input[type=checkbox]{flex:none;width:1.12rem;height:1.12rem;accent-color:var(--a
  .membership h2{font-size:min(7.4vw,2.35rem)}
  .invitation .deck{font-size:1.33rem}
  .managed .scene,.managed .deck{display:none}
- .topics{row-gap:.1rem}
- .topics label{padding-block:.4rem}
  .cancel{display:block;margin-left:0}
 }
 .membership section{padding:0;margin:0;border:none}
