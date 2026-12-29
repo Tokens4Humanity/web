@@ -53,6 +53,8 @@ async function identify(env,code,verifier) {
     .sort((a,b)=>Number(b.primary)-Number(a.primary)).slice(0,5).map(e=>e.email)
   return {id:user.id,login:user.login,emails}
 }
+// The first page of the homepage spotlight should always have four people.
+const spotlightMinimum = 4
 export async function visible(db,people) {
   const contributors=[], avatars=[]
   if(people.length) {
@@ -64,7 +66,7 @@ export async function visible(db,people) {
       else if(members.get(id)===1) contributors.push({id,login,name,repo,pr,date,summary})
     }
   }
-  return {contributors,avatars}
+  return {contributors:contributors.length >= spotlightMinimum ? contributors : [],avatars}
 }
 export async function join(request,env) {
   const url=new URL(request.url)

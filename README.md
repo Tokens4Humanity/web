@@ -36,7 +36,7 @@ The job uses the temporary read-only GitHub token. The [Worker](worker/index.mjs
 
 ## Membership
 
-[Join or manage membership](https://tokens4humanity.com/join) with the GitHub account that opened your PR. Only current subscribers who enable the spotlight and have an eligible merged PR appear in the full spotlight. Other eligible GitHub contributors without a membership appear as profile links in the avatar row. Members with the spotlight disabled are omitted from both. Earlier homepage opt-outs still take precedence. Membership is optional for GitHub contributions.
+[Join or manage membership](https://tokens4humanity.com/join) with the GitHub account that opened your PR. Only current subscribers who enable the spotlight and have an eligible merged PR appear in the full spotlight. The public feed shows the spotlight only when at least four distinct contributors qualify. It checks on every request, including after a withdrawal. Other eligible GitHub contributors without a membership appear as profile links in the avatar row. Members with the spotlight disabled are omitted from both. Earlier homepage opt-outs still take precedence. Membership is optional for GitHub contributions.
 
 The organization owns the [sign-in app](https://github.com/apps/tokens4humanity-community). The only requested account permission is read access to email addresses. Set its callback to `https://tokens4humanity.com/api/join/callback`. Keep `JOIN_CLIENT_ID`, `JOIN_CLIENT_SECRET` and an independent 32-byte random base64url `JOIN_KEY` in Worker secrets. Never put them in the repository. The app checks verified addresses during sign-in, discards the OAuth tokens and keeps the signup session in an encrypted, HTTP-only cookie for up to ten minutes.
 

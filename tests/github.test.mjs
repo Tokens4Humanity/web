@@ -83,5 +83,7 @@ test('a project webhook can only submit merges for its own repository',async()=>
   assert.equal((await send(3,1,{...opts,path:'/42'})).status,403)
   assert.deepEqual((await get()).contributors,[])
   assert.equal((await send(3,1,opts)).status,200)
-  assert.equal((await get()).contributors[0].repo,'babel')
+  assert.deepEqual((await get()).contributors,[])
+  for(const id of [1,2,4]) await send(id,id+4)
+  assert.equal((await get()).contributors.find(c=>c.id===3).repo,'babel')
 })
