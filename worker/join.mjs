@@ -35,7 +35,8 @@ async function session(request,env) {
   } catch { return null }
 }
 async function github(url,options) {
-  const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(10000),...options})
+  // Workers supports manual redirects here. Reject 3xx below before sending credentials elsewhere.
+  const r=await fetch(url,{...options,redirect:'manual',signal:AbortSignal.timeout(10000)})
   if(!r.ok) throw Error('GitHub unavailable')
   return r.json()
 }

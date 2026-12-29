@@ -28,11 +28,13 @@ test('GitHub sign-in, explicit membership, feed, preferences and unsubscribe',as
   const original=globalThis.fetch
   t.after(()=>{globalThis.fetch=original})
   globalThis.fetch=async (url,options)=>{
+    assert.equal(options.redirect,'manual')
     if(url.endsWith('/access_token')){
       assert.ok(options.body.get('code_verifier'))
       return Response.json({access_token:'temporary'})
     }
     assert.equal(options.headers.Authorization,'Bearer temporary')
+    assert.equal(options.redirect,'manual')
     if(url.endsWith('/user'))return Response.json({id:7,login:'alice',type:'User'})
     return Response.json([{email:'ignore@example.org',verified:false},{email:'alice@example.org',verified:true,primary:true}])
   }
@@ -76,4 +78,22 @@ test('GitHub sign-in, explicit membership, feed, preferences and unsubscribe',as
   assert.equal((await api('/leave',cookie,{})).status,200)
   assert.deepEqual(await feed(),[])
   assert.equal(db.prepare('SELECT count(*) n FROM community_members').get().n,0)
+})
+
+test('GitHub redirect responses cannot create a session or forward credentials',async t=>{
+  const original=globalThis.fetch
+  t.after(()=>{globalThis.fetch=original})
+  const requests=[]
+  globalThis.fetch=async (url,options)=>{
+    requests.push(new Request(url,options))
+    return Response.redirect('https://other.invalid/',307)
+  }
+  const start=await api('/start')
+  const state=new URL(start.headers.get('location')).searchParams.get('state')
+  const result=await api('/callback?code=x&state='+state,getCookie(start))
+  assert.equal(requests.length,1)
+  assert.equal(requests[0].url,'https://github.com/login/oauth/access_token')
+  assert.equal(requests[0].redirect,'manual')
+  assert.equal(result.headers.get('location'),'/join?error=signin')
+  assert.equal(getCookie(result),'__Host-community=')
 })
