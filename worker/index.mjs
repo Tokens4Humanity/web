@@ -84,8 +84,8 @@ export default {
     if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405})
     const row = await state(env.DB)
     const data = JSON.parse(row.snapshot || '{}')
-    const contributors = await visible(env.DB,data.contributors || [])
-    return Response.json({updated:row.checked_at, contributors},{
+    const credits = await visible(env.DB,data.contributors || [])
+    return Response.json({updated:row.checked_at, ...credits},{
       status:row.snapshot?200:503,
       headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}
     })

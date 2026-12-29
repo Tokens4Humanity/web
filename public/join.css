@@ -17,8 +17,7 @@ select+.choice{margin-top:1.35rem}
 .choice+.choice{margin-top:.9rem}
 input[type=checkbox]{flex:none;width:1.12rem;height:1.12rem;accent-color:var(--accent);margin:.21rem 0 0}
 .identity{margin-bottom:1.25rem;font-size:1rem;overflow-wrap:anywhere}
-.cancel,#leave{display:inline-block;margin:1.4rem 1rem 0 0;font-size:1rem}
-.cancel{margin-left:1rem}
+.cancel{display:inline-block;margin:1.4rem 1rem 0;font-size:1rem}
 #error{color:#972d0d}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
@@ -33,3 +32,7 @@ input[type=checkbox]{flex:none;width:1.12rem;height:1.12rem;accent-color:var(--a
  .cancel{display:block;margin-left:0}
 }
 .membership section{padding:0;margin:0;border:none}
+.newsletter{max-width:34rem;margin:clamp(4rem,14vh,10rem) auto 3rem;padding:0;border:0}
+.newsletter .brand{width:fit-content}
+.newsletter h1{font-size:clamp(2.2rem,4vw,3rem);margin:3rem 0 1rem;word-spacing:0;text-wrap:balance}
+.newsletter .button[hidden]+.cancel{margin-left:0}

@@ -53,11 +53,18 @@ async function identify(env,code,verifier) {
     .sort((a,b)=>Number(b.primary)-Number(a.primary)).slice(0,5).map(e=>e.email)
   return {id:user.id,login:user.login,emails}
 }
-export async function visible(db,contributors) {
-  if(!contributors.length) return []
-  const rows=await db.prepare('SELECT github_id FROM community_members WHERE spotlight=1 AND github_id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(contributors.map(p=>p.id))).all()
-  const members=new Set(rows.results.map(r=>r.github_id))
-  return contributors.filter(p=>members.has(p.id)).map(({id,login,name,repo,pr,date,summary})=>({id,login,name,repo,pr,date,summary}))
+export async function visible(db,people) {
+  const contributors=[], avatars=[]
+  if(people.length) {
+    const rows=await db.prepare('SELECT github_id,spotlight FROM community_members WHERE github_id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(people.map(p=>p.id))).all()
+    const members=new Map(rows.results.map(r=>[r.github_id,r.spotlight]))
+    // The collector already deduplicates authors and excludes homepage opt-outs.
+    for(const {id,login,name,repo,pr,date,summary} of people) {
+      if(!members.has(id)) avatars.push({id,login})
+      else if(members.get(id)===1) contributors.push({id,login,name,repo,pr,date,summary})
+    }
+  }
+  return {contributors,avatars}
 }
 export async function join(request,env) {
   const url=new URL(request.url)
@@ -67,9 +74,16 @@ export async function join(request,env) {
   const same=request.headers.get('origin')===site
   if(path==='/unsubscribe' && post) {
     // Mail clients can POST a one-click request. GET never changes membership.
-    const token=url.searchParams.get('key')
-    if(!/^[A-Za-z0-9_-]{43}$/.test(token||'')) return json({error:'Invalid link'},400)
-    if(!same && (request.headers.get('content-length')>1024 || (await request.formData().catch(()=>null))?.get('List-Unsubscribe')!=='One-Click')) return json({},403)
+    if(Number(request.headers.get('content-length'))>1024) return json({},413)
+    let token
+    if(same && request.headers.get('content-type')==='application/json') {
+      token=(await request.json().catch(()=>null))?.key
+    } else {
+      const form=await request.formData().catch(()=>null)
+      if(form?.get('List-Unsubscribe')!=='One-Click') return json({},403)
+      token=url.searchParams.get('key')
+    }
+    if(typeof token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(token)) return json({error:'Invalid link'},400)
     await env.DB.prepare('DELETE FROM community_members WHERE unsubscribe_key=?').bind(token).run()
     return json({ok:true})
   }
@@ -99,10 +113,6 @@ export async function join(request,env) {
   const clear={'set-cookie':cookie()}
   if(path==='/signout') return json({ok:true},200,clear)
   if(!who?.id) return json({error:'Sign in again.'},401)
-  if(path==='/leave') {
-    await env.DB.prepare('DELETE FROM community_members WHERE github_id=?').bind(who.id).run()
-    return json({ok:true},200,clear)
-  }
   if(path!==''||Number(request.headers.get('content-length'))>2048) return json({},400)
   const data=await request.json().catch(()=>null)
   if(data?.subscribe!==true||typeof data.spotlight!=='boolean'||!Number.isInteger(data.selected)||

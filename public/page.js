@@ -15,6 +15,7 @@ highlight();
 
 function watchContributors() {
   const box = document.querySelector('#people');
+  const faces = document.querySelector('.github-faces');
   const feed = location.protocol === 'https:' ? '/api/contributors' : 'https://tokens4humanity.com/api/contributors';
   const fallback = document.querySelector('.credit-fallback');
   let loading = false;
@@ -40,6 +41,12 @@ function watchContributors() {
   next.addEventListener('click', () => move(1));
   document.querySelector('#contributors').addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowRight','ArrowLeft'].includes(event.key)) return;
+    if (faces.contains(event.target)) {
+      event.preventDefault();
+      const neighbor = event.key === 'ArrowRight' ? event.target.nextElementSibling : event.target.previousElementSibling;
+      neighbor?.focus();
+      return;
+    }
     event.preventDefault();
     if (box.contains(document.activeElement)) box.focus({preventScroll:true});
     move(event.key === 'ArrowRight' ? 1 : -1);
@@ -58,13 +65,17 @@ function watchContributors() {
     try {
       const response = await fetch(feed, {credentials: 'omit', signal: AbortSignal.timeout(8000)});
       if (!response.ok) return;
-      const {contributors} = await response.json();
-      if (!Array.isArray(contributors)) return;
-      const signature = JSON.stringify(contributors);
+      const {contributors, avatars = []} = await response.json();
+      if (!Array.isArray(contributors) || !Array.isArray(avatars)) return;
+      const signature = JSON.stringify([contributors, avatars]);
       if (signature === previous) return;
       const rows = renderRows(contributors);
       if (contributors.length && !rows.length) return;
       previous = signature;
+      const focused = faces.contains(document.activeElement) && document.activeElement.href;
+      faces.replaceChildren(...renderFaces(avatars));
+      faces.hidden = !faces.childElementCount;
+      if (focused) [...faces.children].find(a => a.href === focused)?.focus();
       if (box.contains(document.activeElement)) box.focus({preventScroll:true});
       box.replaceChildren();
       fallback.hidden = rows.length > 0;
@@ -94,6 +105,24 @@ function watchContributors() {
 
 const projectNames = new Map(Array.from(document.querySelectorAll('#projects h3 a'),
   link => [link.href, link.textContent]));
+
+function renderFaces(avatars) {
+  const links = [];
+  for (const {id, login} of avatars) {
+    if (!Number.isSafeInteger(id) || id < 1 || !/^[a-z0-9-]+$/i.test(login)) continue;
+    const link = document.createElement('a');
+    link.href = 'https://github.com/' + login;
+    link.title = '@' + login + ' on GitHub';
+    const image = document.createElement('img');
+    image.alt = link.title;
+    image.referrerPolicy = 'no-referrer';
+    image.src = 'https://avatars.githubusercontent.com/u/' + id + '?s=96';
+    image.addEventListener('error', () => link.remove());
+    link.append(image);
+    links.push(link);
+  }
+  return links;
+}
 
 function renderRows(contributors) {
   const rows = [];

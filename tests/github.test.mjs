@@ -10,7 +10,7 @@ function fixture() {
   const DB = {prepare(sql) {
     return {
       bind(...args) { this.args=args; return this },
-      async all() { assert.match(sql,/FROM community_members/); return {results:[1,2,3,4,8,99].map(github_id=>({github_id}))} },
+      async all() { assert.match(sql,/FROM community_members/); return {results:[1,2,3,4,8,99].map(github_id=>({github_id,spotlight:1}))} },
       async first() {
         if (sql.includes('FROM homepage')) return {...row}
         if (sql.includes('credit_preferences') && this.args[0]===8) return {github_id:8,hidden:1}
@@ -69,6 +69,7 @@ test('an opt-out on an older PR hides later work across projects without leaking
   await send(8,7)
   const data=await get()
   assert.deepEqual(data.contributors,[])
+  assert.deepEqual(data.avatars,[])
   assert.equal(data.hidden,undefined)
 })
 

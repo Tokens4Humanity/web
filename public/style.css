@@ -108,7 +108,15 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
 
 #contributors{display:grid;grid-template-columns:26% 1fr;padding-block:2.55rem 2.8rem;border-bottom:1px solid var(--line);align-items:start}
 #contributors h2{font-size:clamp(2rem,2.7vw,2.5rem);margin:.12rem 0 0}
-.credits{min-width:0}
+.credits,.credit-heading{min-width:0}
+.github-faces:not([hidden]){--face:2.1rem;display:flex;align-items:center;margin-top:.65rem;max-width:calc(100% - 1.4rem);padding:.15rem 0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-inline:contain}
+@media(min-width:1101px){.github-faces:not([hidden]){--face:min(2.1rem,2.56vw)}}
+.github-faces::-webkit-scrollbar{display:none}
+.github-faces a{position:relative;flex:0 1 1.55rem;min-width:calc(var(--face) * .57);border-radius:50%}
+.github-faces a:last-child{flex:0 0 var(--face)}
+.github-faces img{display:block;width:var(--face);height:var(--face);border-radius:50%;border:2px solid var(--paper);object-fit:cover;background:var(--line)}
+.github-faces a:is(:hover,:focus-visible){z-index:1;outline:none}
+.github-faces a:is(:hover,:focus-visible) img{border-color:var(--accent)}
 #people{display:grid;grid-auto-flow:column;grid-auto-columns:100%;column-gap:2rem;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;scrollbar-width:none}
 #people::-webkit-scrollbar{display:none}
 #people a:focus-visible{outline-offset:0}
@@ -130,7 +138,8 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
 .credit-fallback{color:var(--accent)}
 @media(max-width:1100px){
   #contributors{grid-template-columns:1fr;gap:1.55rem}
-  .credit-heading{display:flex;align-items:center;justify-content:space-between;gap:.35rem}
+  .credit-heading{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.35rem}
+  .github-faces:not([hidden]){grid-column:1/-1;grid-row:2;max-width:100%;min-width:0}
   .credit-controls:not([hidden]){margin:0;gap:.35rem}
   #people ul{column-gap:2rem}
 }

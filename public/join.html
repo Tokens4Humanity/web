@@ -14,8 +14,8 @@
   <link rel="icon" type="image/svg+xml" href="/globe.svg?v=2">
   <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=10">
-  <link rel="stylesheet" href="/join.css?v=2">
-  <script defer src="/join.js?v=2"></script>
+  <link rel="stylesheet" href="/join.css?v=3">
+  <script defer src="/join.js?v=3"></script>
 </head>
 <body id="top">
 <a class="skip" href="#membership">Skip to membership</a>
@@ -50,17 +50,10 @@
         <label for="email">Verified GitHub email</label>
         <select id="email" required></select>
         <label class="choice"><input id="spot" type="checkbox"><span>Show my GitHub profile and latest merged project PR on the homepage.</span></label>
-        <label class="choice"><input id="subscribe" type="checkbox" required><span>I subscribe to email updates about major developments in our research. This is required for membership.</span></label>
+        <label class="choice"><input id="subscribe" type="checkbox" required><span>Subscribe to email updates about major developments in our research. This is required for membership.</span></label>
         <button id="submit" class="button">Join and subscribe</button>
       </form>
       <p id="noemail" hidden>Add a <a href="https://github.com/settings/emails">verified email on GitHub</a>, then sign in again.</p>
-      <button id="leave" class="link" hidden>Unsubscribe and leave</button>
-    </section>
-    <section id="confirm" hidden>
-      <h2>Leave the community?</h2>
-      <p>This stops research emails, removes your membership details and ends your homepage spotlight. Your work on GitHub stays public.</p>
-      <button id="remove" class="button">Unsubscribe and leave</button>
-      <a class="cancel" href="/join">Cancel</a>
     </section>
     <section id="done" hidden>
       <h2 id="result"></h2>
@@ -69,7 +62,7 @@
       <a class="cancel" href="/join">Back to membership</a>
     </section>
     <p id="error" role="alert" hidden></p>
-    <p id="policy" class="fine">We store your GitHub ID, username, chosen email and spotlight preference privately. You can unsubscribe anytime using the link in any newsletter. You can always contribute on GitHub without joining.</p>
+    <p id="policy" class="fine">We store your GitHub ID, username, chosen email and spotlight preference privately. You can always contribute on GitHub without joining.</p>
   </div>
 </main>
 <footer class="wrap">

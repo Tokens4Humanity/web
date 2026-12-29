@@ -23,7 +23,8 @@ const fields={selected:0,subscribe:true,spotlight:true}
 const api=(path='',cookie='',data,site=origin)=>worker.fetch(new Request(endpoint+path,{
   method:data?'POST':'GET',headers:{cookie,origin:site,'content-type':'application/json'},body:JSON.stringify(data)
 }),env)
-const feed=async()=> (await (await worker.fetch(new Request(origin+'/api/contributors'),env)).json()).contributors
+const credits=async()=> (await worker.fetch(new Request(origin+'/api/contributors'),env)).json()
+const feed=async()=> (await credits()).contributors
 const getCookie=r=>r.headers.get('set-cookie').split(';')[0]
 test('GitHub sign-in, explicit membership, feed, preferences and unsubscribe',async t=>{
   const original=globalThis.fetch
@@ -52,6 +53,7 @@ test('GitHub sign-in, explicit membership, feed, preferences and unsubscribe',as
   const user=await (await api('',cookie)).json()
   assert.deepEqual(user.emails,['alice@example.org'])
   assert.equal(user.member,false)
+  assert.deepEqual((await credits()).avatars,[{id:7,login:'alice'},{id:8,login:'bob'}])
   assert.ok(!('interests' in user))
   assert.deepEqual(await feed(),[])
   assert.equal((await api('',cookie+'x',fields)).status,401)
@@ -61,8 +63,10 @@ test('GitHub sign-in, explicit membership, feed, preferences and unsubscribe',as
   }
   assert.equal((await api('',cookie,{...fields,spotlight:false})).status,200)
   assert.deepEqual(await feed(),[])
+  assert.deepEqual((await credits()).avatars,[{id:8,login:'bob'}])
   assert.equal((await api('',cookie,{...fields,interests:['geowatch'],id:8,email:'forged@example.org'})).status,200)
   assert.deepEqual(await feed(),[{id:7,login:'alice',pr:4,summary:'Helped',repo:'babel'}])
+  assert.deepEqual((await credits()).avatars,[{id:8,login:'bob'}])
   const row=db.prepare('SELECT * FROM community_members').get()
   assert.equal(row.email,'alice@example.org')
   assert.equal(row.github_id,7)
@@ -80,9 +84,13 @@ test('GitHub sign-in, explicit membership, feed, preferences and unsubscribe',as
   assert.equal(r.status,200)
   assert.deepEqual(await feed(),[])
   await api('',cookie,fields)
-  await api(remove,'',{})
+  const key=db.prepare('SELECT unsubscribe_key FROM community_members').get().unsubscribe_key
+  assert.equal((await api('/leave',cookie,{})).status,400)
+  assert.equal((await api('/unsubscribe',cookie,{})).status,400)
+  assert.equal((await api('/unsubscribe','',{key},'https://other.invalid')).status,403)
+  await api('/unsubscribe','',{key:row.unsubscribe_key})
   assert.equal((await feed()).length,1)
-  assert.equal((await api('/leave',cookie,{})).status,200)
+  assert.equal((await api('/unsubscribe','',{key})).status,200)
   assert.deepEqual(await feed(),[])
   assert.equal(db.prepare('SELECT count(*) n FROM community_members').get().n,0)
 })
@@ -103,4 +111,11 @@ test('GitHub redirect responses cannot create a session or forward credentials',
   assert.equal(requests[0].redirect,'manual')
   assert.equal(result.headers.get('location'),'/join?error=signin')
   assert.equal(getCookie(result),'__Host-community=')
+})
+
+test('membership has no unsubscribe controls and newsletter confirmation stays out of search',()=>{
+  const read=file=>readFileSync(new URL('../public/'+file,import.meta.url),'utf8')
+  assert.doesNotMatch(read('join.html')+read('join.js'),/unsubscribe|leave the community/i)
+  assert.match(read('join.html'),/<span>Subscribe to email updates/)
+  assert.match(read('unsubscribe.html'),/name="robots" content="noindex/)
 })

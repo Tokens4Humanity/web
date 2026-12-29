@@ -1,11 +1,10 @@
 const el=id=>document.getElementById(id)
-const key=new URLSearchParams(location.hash.slice(1)).get('unsubscribe')
 const signinError=location.search.includes('error=')
 history.replaceState(null,'','/join')
 function show(id){
   document.querySelectorAll('.membership section').forEach(section=>section.hidden=section.id!==id)
   el('membership').classList.toggle('managed',id!=='intro')
-  el('policy').hidden=['done','confirm'].includes(id)
+  el('policy').hidden=id==='done'
   el('error').hidden=true
 }
 function error(message){
@@ -35,18 +34,12 @@ function done(title,detail){
   window.scrollTo(0,0)
 }
 el('logout').onclick=run(async()=>{await request('/signout',{});location.replace('/join')})
-el('leave').onclick=()=>{show('confirm');window.scrollTo(0,0)}
-el('remove').onclick=run(async()=>{
-  await request(key?'/unsubscribe?key='+encodeURIComponent(key):'/leave',{})
-  done('You’ve unsubscribed.','Your membership and homepage spotlight have ended. Your GitHub contributions stay public.')
-})
 el('signup').onsubmit=run(async()=>{
   const result=await request('',{selected:el('email').selectedIndex,subscribe:el('subscribe').checked,
     spotlight:el('spot').checked})
   done('You’re subscribed.',result.spotlight?'Your latest eligible merged pull request can appear on the homepage. Previous requests to stay off the homepage still apply.':'Your profile will stay out of the homepage spotlight. You can change this here anytime.')
 })
 run(async()=>{
-  if(key){show('confirm');return}
   if(signinError){error('GitHub sign-in didn’t finish. Please try again.');return}
   const user=await request()
   if(!user.signedIn)return
@@ -55,7 +48,6 @@ run(async()=>{
   el('email').selectedIndex=Math.max(0,user.selected)
   el('signup').hidden=!user.emails.length
   el('noemail').hidden=!!user.emails.length
-  el('leave').hidden=!user.member
   if(user.member){
     el('heading').textContent='Manage membership'
     el('submit').textContent='Save preferences'
