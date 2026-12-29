@@ -10,7 +10,8 @@ const env={JOIN_CLIENT_SECRET:'fixture',JOIN_CLIENT_ID:'test',JOIN_KEY:Buffer.al
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync(new URL('../migrations/0003_members.sql',import.meta.url),'utf8'))
 db.exec('CREATE TABLE homepage(id INTEGER PRIMARY KEY,checked_at TEXT,snapshot TEXT)')
-const snapshot={hidden:[9],contributors:[{id:7,login:'alice',pr:4,prId:55,summary:'Helped',repo:'babel',email:'private',sha:'test'},{id:8,login:'bob'}]}
+db.exec(readFileSync(new URL('../migrations/0004_directory.sql',import.meta.url),'utf8'))
+const snapshot={hidden:[9],contributors:[{id:7,login:'alice',pr:4,prId:55,summary:'Helped',repo:'babel',email:'private',sha:'test',history:{count:3,projects:['babel']}},{id:8,login:'bob'}]}
 db.prepare('INSERT INTO homepage VALUES(1,?,?)').run('now',JSON.stringify(snapshot))
 env.DB={prepare(sql){
   const stmt=db.prepare(sql)
@@ -61,6 +62,7 @@ test('GitHub sign-in, explicit membership, feed, preferences and unsubscribe',as
   const row=db.prepare('SELECT * FROM community_members').get()
   assert.equal(row.email,'alice@example.org')
   assert.equal(row.github_id,7)
+  assert.equal(db.prepare('SELECT merged_prs FROM community_directory').get().merged_prs,3)
   const remove='/unsubscribe?key='+row.unsubscribe_key
   await api(remove)
   assert.equal((await feed()).length,1)

@@ -19,6 +19,7 @@ test('latest accepted PR per author across pages and projects, ordered by merge 
   })
   assert.deepEqual(data.people.map(p=>[p.id,p.repo,p.pr,p.subject]),[[4,'one',1,'Add daily charts 1'],[2,'two',201,'Add daily charts 201']])
   assert.deepEqual(data.projects,['one','two'])
+  assert.deepEqual(data.people[1].history,{first:new Date(3000).toISOString(),count:97,projects:['one','two']})
 })
 test('failed or incomplete scans never produce an empty replacement',async()=>{
   await assert.rejects(collect(async()=>[]))

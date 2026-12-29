@@ -38,7 +38,7 @@ export function credit(repo, pr) {
 // A person's latest accepted PR wins, even when an older PR was merged later.
 // Keep opt-outs across all projects, including those on older merged PRs.
 export async function collect(read) {
-  const people = new Map(), hidden = new Set(), projects = []
+  const history = new Map(), people = new Map(), hidden = new Set(), projects = []
   for await (const repo of pages(read, '/orgs/' + org + '/repos?type=public')) {
     if (repo.private || repo.name.toLowerCase() === 'web' || repo.fork) continue
     const root = '/repos/' + org + '/' + encodeURIComponent(repo.name)
@@ -46,8 +46,15 @@ export async function collect(read) {
       const item = credit(repo, pr)
       if (!item) continue
       if (item.hidden) hidden.add(item.id)
-      else if (!people.has(item.id) || latestFirst(item,people.get(item.id)) < 0)
-        people.set(item.id,item)
+      else {
+        const stats = history.get(item.id) || {first:item.date,count:0,projects:[]}
+        stats.count++
+        if (item.date < stats.first) stats.first = item.date
+        if (!stats.projects.includes(repo.name)) stats.projects.push(repo.name)
+        history.set(item.id,stats)
+        if (!people.has(item.id) || latestFirst(item,people.get(item.id)) < 0)
+          people.set(item.id,{...item,history:stats})
+      }
     }
     projects.push(repo.name)
   }
