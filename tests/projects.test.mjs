@@ -15,6 +15,7 @@ test('all projects have static links and local artwork before carousel setup', (
     ids.add(id)
     assert.ok(card.includes('href="https://github.com/Tokens4Humanity/' + id + '"'))
     assert.match(card, /class="explore" href="https:\/\//)
+    if (id === 'project-giza') assert.ok(card.includes('class="explore" href="https://giza.ac/"'))
     const image = card.match(/class="drawing" src="([^"]+)"/)[1]
     assert.equal(readFileSync(new URL(image, assets)).toString('ascii', 8, 12), 'WEBP')
   }
