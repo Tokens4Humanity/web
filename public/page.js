@@ -15,7 +15,7 @@ highlight();
 
 function watchContributors() {
   const box = document.querySelector('#people');
-  const feed = 'https://tokens4humanity.com/api/contributors';
+  const feed = location.protocol === 'https:' ? '/api/contributors' : 'https://tokens4humanity.com/api/contributors';
   const fallback = document.querySelector('.credit-fallback');
   let loading = false;
   let previous;

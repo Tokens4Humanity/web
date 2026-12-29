@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join the community — Tokens4Humanity</title>
+  <meta name="description" content="Join Tokens4Humanity with GitHub to receive research updates and feature your latest merged pull request on the homepage.">
+  <link rel="canonical" href="https://tokens4humanity.com/join">
+  <meta name="theme-color" content="#faf9f5">
+  <meta property="og:title" content="Join the community — Tokens4Humanity">
+  <meta property="og:description" content="Join Tokens4Humanity with GitHub to receive research updates and feature your latest merged pull request on the homepage.">
+  <meta property="og:image" content="https://tokens4humanity.com/nile-satellite.webp">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="/globe.svg?v=2">
+  <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=10">
+  <link rel="stylesheet" href="/join.css">
+  <script defer src="/join.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#membership">Skip to membership</a>
+<header class="wrap">
+  <a class="brand" href="/" aria-label="Tokens4Humanity home"><span class="globe" aria-hidden="true"></span><span class="wordmark"><img src="wordmark.webp" width="1016" height="435" alt="Tokens4Humanity"></span></a>
+  <nav aria-label="Main">
+    <a href="/">Manifesto</a>
+    <a href="/#projects">Projects</a>
+    <a href="/#contribute">Contribute</a>
+    <a class="button" href="https://github.com/Tokens4Humanity"><img src="github.svg" alt="" width="19" height="19">GitHub</a>
+  </nav>
+</header>
+<main id="membership" class="wrap">
+  <div class="invitation">
+    <h1>Join the community</h1>
+    <p class="deck">Follow the questions you care about. See what people discover and where you can help.</p>
+    <img class="scene" src="/nile-satellite.webp" width="1964" height="801" alt="A satellite above the pyramids at Giza and a sailboat on the Nile.">
+  </div>
+  <div class="membership">
+    <section id="intro">
+      <h2>Humanity’s Open Questions</h2>
+      <p>Members subscribe to our email newsletter. Every two weeks, we’ll share new findings, failed experiments and open questions across our projects.</p>
+      <p>Have a merged pull request? Use the same GitHub account to feature your latest contribution on our <a href="/#contributors">homepage</a>.</p>
+      <a class="button" href="/api/join/start"><img src="/github.svg" width="20" height="20" alt="">Continue with GitHub</a>
+      <p class="fine">Choose a verified email on the next screen. Signing in alone won’t subscribe you.</p>
+      <noscript>Enable JavaScript to manage your subscription.</noscript>
+    </section>
+    <section id="account" hidden>
+      <h2 id="heading">Your subscription</h2>
+      <p class="identity"><strong id="handle"></strong> · <button class="link" id="logout">Sign out</button></p>
+      <form id="signup">
+        <label for="email">Verified GitHub email</label>
+        <select id="email" required></select>
+        <fieldset>
+          <legend>Which projects interest you?</legend>
+          <p class="fine">Leave these blank for all projects.</p>
+          <div class="topics">
+            <label><input type="checkbox" value="project-giza">Project Giza</label>
+            <label><input type="checkbox" value="geowatch">Geowatch</label>
+            <label><input type="checkbox" value="livewar">LiveWar</label>
+            <label><input type="checkbox" value="taxdaq">TAXDAQ</label>
+            <label><input type="checkbox" value="babel">Babel</label>
+            <label><input type="checkbox" value="via-appia">Via Appia</label>
+            <label><input type="checkbox" value="pricecast">PriceCast</label>
+          </div>
+        </fieldset>
+        <label class="choice"><input id="spot" type="checkbox"><span>Show my GitHub profile and latest merged project PR on the homepage.</span></label>
+        <label class="choice"><input id="subscribe" type="checkbox" required><span>I subscribe to research emails every two weeks. This is required for membership.</span></label>
+        <button id="submit" class="button">Join and subscribe</button>
+      </form>
+      <p id="noemail" hidden>Add a <a href="https://github.com/settings/emails">verified email on GitHub</a>, then sign in again.</p>
+      <button id="leave" class="link" hidden>Unsubscribe and leave</button>
+    </section>
+    <section id="confirm" hidden>
+      <h2>Leave the community?</h2>
+      <p>This stops research emails, removes your membership details and ends your homepage spotlight. Your work on GitHub stays public.</p>
+      <button id="remove" class="button">Unsubscribe and leave</button>
+      <a class="cancel" href="/join">Cancel</a>
+    </section>
+    <section id="done" hidden>
+      <h2 id="result"></h2>
+      <p id="detail"></p>
+      <a class="button" href="/#projects">Explore projects</a>
+      <a class="cancel" href="/join">Back to membership</a>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <p id="policy" class="fine">We store your GitHub ID, username, chosen email and preferences privately. Unsubscribe here or in any newsletter to leave and end your spotlight. You can always contribute on GitHub without joining.</p>
+  </div>
+</main>
+<footer class="wrap">
+  <a class="brand" href="/" aria-label="Tokens4Humanity home"><span class="globe" aria-hidden="true"></span><span class="wordmark"><img src="/wordmark.webp" width="1016" height="435" alt="Tokens4Humanity"></span></a>
+  <nav aria-label="Footer"><a href="https://x.com/Tokens4H">@Tokens4H</a><a href="/#contribute">How to contribute</a></nav>
+</footer>
+</body>
+</html>

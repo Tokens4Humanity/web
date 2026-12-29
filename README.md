@@ -24,7 +24,7 @@ Run `node --test` before deployment. After deployment, run `python3 scripts/cata
 
 ## Contributor highlights
 
-GitHub sends signed pull request events to `https://tokens4humanity.com/api/contributors/github`. A merge into `main` updates the feed directly. The Worker uses the existing display name or GitHub handle and a cleaned-up PR title until the next scan. Visible pages check every minute and on return to the tab. Browser caching lasts 15 seconds.
+GitHub sends signed pull request events to `https://tokens4humanity.com/api/contributors/github`. A merge into `main` updates the feed directly. The Worker uses the existing display name or GitHub handle and a cleaned-up PR title until the next scan. Visible pages check every minute and on return to the tab. The membership filter runs on every feed read. The response is never cached.
 
 For a new project, append `/<repository ID>` to the webhook URL and store a unique secret as `CONTRIBUTOR_WEBHOOK_SECRET_<repository ID>` in the Worker. Babel uses `/api/contributors/github/1511611238`. Configure the matching GitHub repository webhook for pull requests only, with JSON and TLS verification. The original URL uses `CONTRIBUTOR_WEBHOOK_SECRET` for existing projects. Keep webhook secrets separate from the sync key. Run a full scan before enabling the first webhook to initialize historical opt-outs.
 
@@ -32,9 +32,17 @@ For a new project, append `/<repository ID>` to the webhook URL and store a uniq
 
 The [collector](worker/collect.mjs) discovers public, non-fork organization repositories other than this website. It scans all pages of pull requests merged into `main`, excluding bots and Igor, who already has a byline. Each author appears once by GitHub ID. Their latest merged PR across projects determines the link, summary and position, newest merge first. Direct commits, coauthors without their own merged PR and closed unmerged requests do not qualify. Each carousel page shows up to four people, in a single column on phones and a two-column grid on wider screens. Visitors can swipe or use the arrow buttons or keyboard when more people are available.
 
-The job uses the temporary read-only GitHub token. The [Worker](worker/index.mjs) keeps opted-out IDs private and discards webhook bodies after processing. It uses editorial summaries when available, reuses generated summaries for unchanged commits and asks Workers AI for a short plain-language summary of new work. It attempts at most 12 generations per run. A local text cleanup covers overflow and temporary errors, with another attempt on the next run. The Worker replaces a Cloudflare D1 snapshot after a successful scan. A failed scan leaves the previous snapshot available. Repository credit links remain accessible when the API is unavailable.
+The job uses the temporary read-only GitHub token. The [Worker](worker/index.mjs) keeps opted-out IDs private and discards webhook bodies after processing. It uses editorial summaries when available, reuses generated summaries for unchanged commits and asks Workers AI for a short plain-language summary of new work. It attempts at most 12 generations per run. A local text cleanup covers overflow and temporary errors, with another attempt on the next run. The Worker replaces a Cloudflare D1 snapshot after a successful scan. A failed scan leaves the previous snapshot available. A public invitation remains visible when the spotlight is empty.
 
-Homepage credit is automatic. To opt out across all projects, add `- [x] Keep me off the Tokens4Humanity homepage.` on its own line in the description of a merged PR. Maintainers can also set `hidden` or `display_name` in the D1 table `credit_preferences` by numeric GitHub ID. Store an edited sentence in `summaries` by full merge commit SHA to correct a highlight. Rerun the workflow after edits. Keep private details out of public requests.
+## Membership
+
+[Join or manage membership](https://tokens4humanity.com/join) with the GitHub account that opened your PR. Only current subscribers who enable the spotlight and have an eligible merged PR appear in the public feed. Earlier opt-outs still take precedence. Membership is optional for GitHub contributions.
+
+The organization owns the [sign-in app](https://github.com/apps/tokens4humanity-community). The only requested account permission is read access to email addresses. Set its callback to `https://tokens4humanity.com/api/join/callback`. Keep `JOIN_CLIENT_ID`, `JOIN_CLIENT_SECRET` and an independent 32-byte random base64url `JOIN_KEY` in Worker secrets. Never put them in the repository. The app checks verified addresses during sign-in, discards the OAuth tokens and keeps the signup session in an encrypted, HTTP-only cookie for up to ten minutes.
+
+The private D1 table `community_members` stores a row only after explicit subscription. Joining does not send an email. Delivery is disabled. A future sender must check active rows at send time, include a visible unsubscribe button pointing to `https://tokens4humanity.com/join#unsubscribe=KEY` and provide an HTTPS List-Unsubscribe URL at `https://tokens4humanity.com/api/join/unsubscribe?key=KEY` with List-Unsubscribe-Post set to `List-Unsubscribe=One-Click`. Use the recipient’s current private unsubscribe key in both links. Never log links or expose this table to public clients. A GET never unsubscribes someone. Confirmed withdrawal deletes the membership and ends the spotlight.
+
+Maintainers can suppress credit or correct names with `hidden` and `display_name` in `credit_preferences`, or edit the summary by merge SHA in `summaries`. Run the contributor refresh after manual editorial changes.
 
 ## Deployment
 

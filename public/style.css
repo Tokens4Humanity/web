@@ -225,3 +225,7 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
  .project-controls button {width:2.4rem;height:2.4rem}
  .projects-list.carousel {grid-auto-columns:100%;--gap:.85rem;--preview:16cqw}
 }
+.join-link{display:inline-block;color:var(--accent);font-weight:550;margin-top:.7rem}
+.join-link:hover{text-decoration:underline;text-underline-offset:.2em}
+.credit-fallback{color:var(--ink);font:400 1.28rem/1.45 var(--serif);max-width:35em}
+#people:not(:empty)~.join-link{margin-top:1.55rem}

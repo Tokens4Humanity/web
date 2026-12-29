@@ -1,3 +1,4 @@
+import {join,visible} from './join.mjs'
 import {incoming,applyCredit} from './github.mjs'
 import {build} from './collect.mjs'
 
@@ -66,6 +67,10 @@ export async function publish(data, env) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
+    if (path === '/api/join' || path.startsWith('/api/join/')) {
+      try { return await join(request,env) }
+      catch { return Response.json({error:'Please try again.'},{status:503,headers:{'Cache-Control':'no-store'}}) }
+    }
     const hook = path.match(/^\/api\/contributors\/github(?:\/([1-9]\d{0,15}))?$/)
     if (hook) return receive(request,env,hook[1])
     if (path === '/api/contributors/sync') {
@@ -79,9 +84,10 @@ export default {
     if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405})
     const row = await state(env.DB)
     const data = JSON.parse(row.snapshot || '{}')
-    return Response.json({updated:row.checked_at, contributors:(data.contributors || []).map(({prId,...person})=>person)},{
+    const contributors = await visible(env.DB,data.contributors || [])
+    return Response.json({updated:row.checked_at, contributors},{
       status:row.snapshot?200:503,
-      headers:{'Access-Control-Allow-Origin':'*','Cache-Control':row.snapshot?'public, max-age=15':'no-store'}
+      headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}
     })
   }
 }

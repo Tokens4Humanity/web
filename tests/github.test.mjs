@@ -10,6 +10,7 @@ function fixture() {
   const DB = {prepare(sql) {
     return {
       bind(...args) { this.args=args; return this },
+      async all() { assert.match(sql,/FROM community_members/); return {results:[1,2,3,4,8,99].map(github_id=>({github_id}))} },
       async first() {
         if (sql.includes('FROM homepage')) return {...row}
         if (sql.includes('credit_preferences') && this.args[0]===8) return {github_id:8,hidden:1}

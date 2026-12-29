@@ -1,0 +1,39 @@
+#membership{display:grid;grid-template-columns:1.12fr 1fr;gap:8%;align-items:start;padding:clamp(3rem,7vw,7.5rem) 0;min-height:calc(100svh - 12.8rem)}
+.invitation h1{font-size:clamp(3rem,5vw,4.7rem);letter-spacing:-.043em;word-spacing:0}
+.invitation .deck{max-width:23em;text-wrap:pretty}
+.scene{margin-top:3rem}
+.membership{font-size:1.1rem;line-height:1.55;min-width:0;padding-top:.45rem}
+.membership h2{font-size:clamp(2rem,2.7vw,2.65rem);letter-spacing:-.035em;margin-bottom:1.15rem}
+.membership p+p{margin-top:1rem}
+.membership .button{margin-top:1.5rem;font:560 1.03rem/1.4 DM,sans-serif;cursor:pointer;border:none;padding:.9rem 1.25rem}
+.membership a:not(.button),.link{color:var(--accent);text-decoration:underline;text-underline-offset:.18em}
+.link{border:0;background:none;font:inherit;cursor:pointer;padding:0}
+.membership .fine{font:400 .94rem/1.5 DM,sans-serif;color:var(--muted);margin-top:.85rem}
+#policy{border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.55rem}
+select{font:inherit;width:100%;margin-top:.4rem;border:1px solid #98948b;border-radius:.5rem;padding:.65rem;background:white;color:var(--ink)}
+fieldset{padding:0 0 1.1rem;border:none;border-bottom:1px solid var(--line);margin:1.5rem 0 1.1rem}
+legend,label[for=email]{font-weight:600;padding:0}
+fieldset .fine{margin:.15rem 0 .7rem!important}
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:.45rem 1rem}
+.choice,.topics label{cursor:pointer;display:flex;gap:.6rem;align-items:flex-start;font-size:1rem}
+.choice+.choice{margin-top:.9rem}
+input[type=checkbox]{flex:none;width:1.12rem;height:1.12rem;accent-color:var(--accent);margin:.21rem 0 0}
+.identity{margin-bottom:1.25rem;font-size:1rem;overflow-wrap:anywhere}
+.cancel,#leave{display:inline-block;margin:1.4rem 1rem 0 0;font-size:1rem}
+.cancel{margin-left:1rem}
+#error{color:#972d0d}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media(max-width:850px){
+ #membership{display:block;max-width:36rem;padding:2.6rem 0}
+ .scene{margin:1.6rem auto 0;max-width:24rem}
+ .membership{margin-top:2rem;padding-top:1.9rem;border-top:1px solid var(--line);font-size:1rem}
+ .invitation h1{font-size:min(10.3vw,3.8rem)}
+ .membership h2{font-size:min(7.4vw,2.35rem)}
+ .invitation .deck{font-size:1.33rem}
+ .managed .scene,.managed .deck{display:none}
+ .topics{row-gap:.1rem}
+ .topics label{padding-block:.4rem}
+ .cancel{display:block;margin-left:0}
+}
+.membership section{padding:0;margin:0;border:none}
