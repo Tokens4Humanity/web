@@ -1,4 +1,4 @@
-import {credit, latestFirst, build} from './collect.mjs'
+import {credit, latestFirst, build, addMerge} from './collect.mjs'
 
 async function verify(body, signature, secret) {
   if (!secret || !/^sha256=[0-9a-f]{64}$/.test(signature)) return false
@@ -35,10 +35,18 @@ export async function applyCredit(snapshot, item, db) {
     return true
   }
 
-  if (last && latestFirst(item,last) >= 0) return false
+  if (last?.prId === item.prId) return false
+  // Older snapshots only knew the latest PR or a count. Keep their badge
+  // until the next complete scan supplies the missing merge dates.
+  const legacy = last && !last.history?.merges
+  if (legacy && latestFirst(item,last) >= 0) return false
+  const previous = last?.history ?? (last ? addMerge(null,last) : null)
+  const history = addMerge(previous,item)
+  if (!history) return false
+  if (last && latestFirst(item,last) > 0) return true
   const pref = await db.prepare('SELECT * FROM credit_preferences WHERE github_id=?').bind(item.id).first()
   const edit = await db.prepare('SELECT * FROM summaries WHERE sha=?').bind(item.sha).first()
-  const change = {...item,name:last?.login===item.login ? last.name : ''}
+  const change = {...item,history,name:last?.login===item.login ? last.name : ''}
   const result = await build({data:{projects,people:[change]},
     preferences:pref?[pref]:[],summaries:edit?[edit]:[]})
   if (!projects.includes(item.repo)) projects.push(item.repo)

@@ -35,6 +35,19 @@ export function credit(repo, pr) {
     sha:pr.merge_commit_sha,pr:pr.number,prId:pr.id,subject:pr.title.trim().slice(0,240)}
 }
 
+// GitHub PR IDs stay unique across repositories and webhook redeliveries.
+// Keep timestamps private so a delayed merge can correct the fifth-merge date.
+export function addMerge(history, {prId,date,repo}) {
+  const stats = history || {first:date,count:0,projects:[]}
+  stats.merges ??= {}
+  if (Object.hasOwn(stats.merges,prId)) return false
+  stats.merges[prId] = Date.parse(date)
+  stats.count++
+  if (date < stats.first) stats.first = date
+  if (!stats.projects.includes(repo)) stats.projects.push(repo)
+  return stats
+}
+
 // A person's latest accepted PR wins, even when an older PR was merged later.
 // Keep opt-outs across all projects, including those on older merged PRs.
 export async function collect(read) {
@@ -47,10 +60,8 @@ export async function collect(read) {
       if (!item) continue
       if (item.hidden) hidden.add(item.id)
       else {
-        const stats = history.get(item.id) || {first:item.date,count:0,projects:[]}
-        stats.count++
-        if (item.date < stats.first) stats.first = item.date
-        if (!stats.projects.includes(repo.name)) stats.projects.push(repo.name)
+        const stats = addMerge(history.get(item.id),item)
+        if (!stats) continue
         history.set(item.id,stats)
         if (!people.has(item.id) || latestFirst(item,people.get(item.id)) < 0)
           people.set(item.id,{...item,history:stats})
