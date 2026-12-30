@@ -36,7 +36,7 @@ export function credit(repo, pr) {
 }
 
 // GitHub PR IDs stay unique across repositories and webhook redeliveries.
-// Keep timestamps private so a delayed merge can correct the fifth-merge date.
+// Keep the merge history private and count each PR ID only once.
 export function addMerge(history, {prId,date,repo}) {
   const stats = history || {first:date,count:0,projects:[]}
   stats.merges ??= {}

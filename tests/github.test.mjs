@@ -101,7 +101,7 @@ test('delayed and repeated deliveries count once across projects without replaci
   const {contributors}=await get()
   assert.equal(contributors.length,4)
   assert.equal(contributors[0].merged,10)
-  assert.equal(contributors[0].pinned,true)
+  assert.ok(!('pinned' in contributors[0]))
   assert.equal(contributors[0].pr,10)
   assert.equal(contributors[0].repo,'one')
   assert.equal(contributors[0].history,undefined)

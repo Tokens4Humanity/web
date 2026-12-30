@@ -133,7 +133,7 @@ test('spotlight follows the number of distinct eligible subscribers on every fee
   subscribe.run(6,'person6','6@example.org',1,'key6')
   const four=await credits()
   assert.deepEqual(four.contributors.map(p=>p.id),[6,5,4,3])
-  assert.deepEqual(four.contributors[0],{id:6,login:'person6',repo:'babel',pr:6,summary:'Work',merged:5,pinned:false})
+  assert.deepEqual(four.contributors[0],{id:6,login:'person6',repo:'babel',pr:6,summary:'Work',merged:5})
   assert.deepEqual(four.avatars.map(p=>p.id),[7,1])
   subscribe.run(7,'person7','7@example.org',1,'key7')
   assert.deepEqual((await feed()).map(p=>p.id),[7,6,5,4,3])

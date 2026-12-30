@@ -54,9 +54,8 @@ test('equal merge times use a stable PR id, independent of discovery order', asy
   }
 })
 
-test('the fifth distinct merge starts one week of priority, independent of scan order and subsequent merges',async()=>{
+test('a fifth merge never outranks newer work, even across projects',async()=>{
   const {visible}=await import('../worker/join.mjs')
-  const fifth = 5000, week = 7*86400000
   const domain=[1,2,3,4,5,6,7]
   const db={prepare:()=>({bind:()=>({all:async()=>({results:domain.map(github_id=>({github_id,spotlight:github_id===7?0:1}))})})})}
   const scan=await collect(async path=>{
@@ -65,15 +64,10 @@ test('the fifth distinct merge starts one week of priority, independent of scan 
     return [pr(6,user(1),86401),pr(5,user(1)),pr(5,user(1)),
       ...[2,3,4,5,6,7,8].map(n=>pr(n+10,user(n),90000+n))]
   })
-  const at=t=>visible(db,scan.people,t)
-  const active=await at(fifth+week-1)
-  assert.deepEqual(active.contributors.map(p=>p.id),[1,6,5,4,3,2])
-  assert.deepEqual(active.avatars,[{id:8,login:'person8'}])
-  assert.equal(active.contributors[0].merged,6)
-  assert.equal(active.contributors[0].pr,6)
-  assert.equal(active.contributors[0].pinned,true)
-  assert.equal((await at(fifth)).contributors[0].pinned,true)
-  const expired=await at(fifth+week)
-  assert.deepEqual(expired.contributors.map(p=>p.id),[6,5,4,3,2,1])
-  assert.ok(expired.contributors.every(p=>!p.pinned))
+  const {contributors,avatars}=await visible(db,scan.people)
+  assert.deepEqual(contributors.map(p=>p.id),[6,5,4,3,2,1])
+  assert.deepEqual(avatars,[{id:8,login:'person8'}])
+  assert.equal(contributors.at(-1).merged,6)
+  assert.equal(contributors.at(-1).pr,6)
+  assert.ok(contributors.every(p=>!('pinned' in p)))
 })
