@@ -91,17 +91,15 @@ function watchContributors() {
         ranking.hidden = true;
         toggle.setAttribute('aria-expanded','false');
       }
-      // Never displace an active pin, even in a week with five or more.
-      const firstSize = Math.max(size, rows.filter(row => row.pinned).length);
-      controls.hidden = rows.length <= firstSize;
-      box.tabIndex = rows.length > firstSize ? 0 : -1;
+      controls.hidden = rows.length <= size;
+      box.tabIndex = rows.length > size ? 0 : -1;
       if (!rows.length) {
         index = 0;
         status.textContent = '';
         return;
       }
       for (let start = 0; start < rows.length;) {
-        const end = Math.min(rows.length, start + (start ? size : firstSize));
+        const end = Math.min(rows.length, start + size);
         const list = document.createElement('ul');
         list.setAttribute('aria-label', 'Contributors ' + (start + 1) + ' to ' + end + ' of ' + rows.length);
         list.append(...rows.slice(start, end).map(row => row.element));
@@ -140,13 +138,47 @@ function renderFaces(avatars) {
   return links;
 }
 
+function contributorAvatar(id) {
+  const avatar = document.createElement('img');
+  avatar.alt = '';
+  avatar.referrerPolicy = 'no-referrer';
+  avatar.loading = 'lazy';
+  avatar.src = 'https://avatars.githubusercontent.com/u/' + id + '?s=96';
+  avatar.addEventListener('error', () => avatar.hidden = true);
+  return avatar;
+}
+
+function milestone(count) {
+  const level = Math.min(100, Math.floor(count / 10) * 10);
+  const crown = level === 100;
+  const badge = document.createElement('span');
+  badge.className = crown ? 'pr-badge crown' : 'pr-badge';
+  badge.title = (crown ? 'Crown' : 'Star') + ' for ' + level + ' merged pull requests';
+  badge.setAttribute('role','img');
+  badge.setAttribute('aria-label',badge.title);
+  const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  icon.setAttribute('viewBox','0 0 24 24');
+  icon.setAttribute('aria-hidden','true');
+  const path = document.createElementNS(icon.namespaceURI,'path');
+  path.setAttribute('d', crown
+    ? 'M1 5l6 5 5-8 5 8 6-5-3 12H4zM4 19h16v2H4z'
+    : 'M12 1l3.3 7 7.7 1-5.6 5.4 1.4 7.6-6.8-3.7L5.2 22l1.4-7.6L1 9l7.7-1z');
+  icon.append(path);
+  badge.append(icon,String(level));
+  return badge;
+}
+
 function renderRanking(rows) {
   let rank;
-  return [...rows].sort((a,b) => b.merged - a.merged).map(({profile,merged},index,sorted) => {
+  return [...rows].sort((a,b) => b.merged - a.merged).map(({id,profile,merged},index,sorted) => {
     if (!index || merged !== sorted[index - 1].merged) rank = index + 1;
     const row = document.createElement('tr');
     row.insertCell().textContent = rank;
-    row.insertCell().append(profile.cloneNode(true));
+    const link = profile.cloneNode(true);
+    const label = document.createElement('span');
+    label.append(...link.childNodes);
+    link.append(contributorAvatar(id),label);
+    row.insertCell().append(link);
     row.insertCell().textContent = merged;
     return row;
   });
@@ -159,12 +191,7 @@ function renderRows(contributors) {
     if (!Number.isSafeInteger(id) || !/^[a-z0-9-]+$/i.test(login) ||
         !/^[a-z0-9_.-]+$/i.test(repo) || !Number.isSafeInteger(pr) || pr < 1) continue;
     const row = document.createElement('li');
-    const avatar = document.createElement('img');
-    avatar.alt = '';
-    avatar.referrerPolicy = 'no-referrer';
-    avatar.loading = 'lazy';
-    avatar.src = 'https://avatars.githubusercontent.com/u/' + id + '?s=96';
-    avatar.addEventListener('error', () => avatar.hidden = true);
+    const avatar = contributorAvatar(id);
     const details = document.createElement('div');
     const profile = document.createElement('a');
     profile.href = 'https://github.com/' + login;
@@ -172,15 +199,7 @@ function renderRows(contributors) {
     profile.title = '@' + login + ' on GitHub';
     profile.textContent = name || '@' + login;
     const mergedCount = Number.isSafeInteger(person.merged) ? person.merged : 1;
-    if (mergedCount >= 10) {
-      const badge = document.createElement('span');
-      badge.className = 'pr-badge';
-      badge.setAttribute('role','img');
-      badge.setAttribute('aria-label','10 merged pull requests milestone');
-      badge.title = '10 merged pull requests milestone';
-      badge.textContent = '★ 10';
-      profile.append(badge);
-    }
+    if (mergedCount >= 10) profile.append(milestone(mergedCount));
     const link = document.createElement('a');
     const projectUrl = 'https://github.com/Tokens4Humanity/' + repo;
     link.href = projectUrl + '/pull/' + pr;
@@ -193,7 +212,7 @@ function renderRows(contributors) {
     note.textContent = summary;
     details.append(profile, ' · ', link, note);
     row.append(avatar, details);
-    rows.push({element:row, profile, merged:mergedCount, pinned:person.pinned === true});
+    rows.push({element:row, id, profile, merged:mergedCount});
   }
   return rows;
 }

@@ -55,8 +55,7 @@ async function identify(env,code,verifier) {
 }
 // The first page of the homepage spotlight should always have four people.
 const spotlightMinimum = 4
-const week = 7 * 24 * 60 * 60 * 1000
-export async function visible(db,people,now=Date.now()) {
+export async function visible(db,people) {
   const contributors=[], avatars=[]
   if(people.length) {
     const rows=await db.prepare('SELECT github_id,spotlight FROM community_members WHERE github_id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(people.map(p=>p.id))).all()
@@ -65,15 +64,9 @@ export async function visible(db,people,now=Date.now()) {
     for(const {id,login,name,repo,pr,date,summary,history} of people) {
       if(!members.has(id)) avatars.push({id,login})
       else if(members.get(id)===1) {
-        const merged = history?.count || 1
-        const dates = Object.values(history?.merges || {})
-        const fifth = merged >= 5 && dates.length === merged ? dates.sort((a,b)=>a-b)[4] : null
-        const pinned = fifth != null && fifth <= now && now < fifth + week
-        contributors.push({id,login,name,repo,pr,date,summary,merged,pinned})
+        contributors.push({id,login,name,repo,pr,date,summary,merged:history?.count || 1})
       }
     }
-    // Both groups keep the collector’s latest-merge order.
-    contributors.sort((a,b)=>Number(b.pinned)-Number(a.pinned))
   }
   return {contributors:contributors.length >= spotlightMinimum ? contributors : [],avatars}
 }

@@ -241,7 +241,10 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
 .credit-actions button[aria-expanded=true]::after{transform:rotate(225deg)}
 .credit-actions button:hover{color:var(--accent)}
 .credit-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.pr-badge{display:inline-block;white-space:nowrap;vertical-align:.12em;margin-left:.4rem;padding:.1rem .37rem;border-radius:1rem;background:#f8eaca;color:#80520d;font:700 .78rem/1.26 DM,Arial,sans-serif;letter-spacing:0}
+.pr-badge{display:inline-flex;align-items:center;gap:.22rem;white-space:nowrap;vertical-align:.12em;margin-left:.4rem;padding:.1rem .37rem;border-radius:1rem;background:#f8eaca;color:#80520d;font:700 .78rem/1.26 DM,Arial,sans-serif;letter-spacing:0}
+.pr-badge svg{width:1em;height:1em;fill:currentColor}
+.pr-badge.crown{background:#332916;color:#ffdc84}
+.pr-badge.crown svg{width:1.16em;height:1.16em}
 #leaderboard{margin-top:1rem;border-top:1px solid var(--line);padding-top:1.15rem}
 #leaderboard p{color:var(--muted);font-size:.96rem;text-wrap:pretty}
 #leaderboard table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:.65rem}
@@ -249,7 +252,13 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
 #leaderboard th{font-size:.85rem;font-weight:550;color:var(--muted)}
 #leaderboard tr>:first-child{width:12%;color:var(--muted);padding-right:1rem}
 #leaderboard tr>:last-child{text-align:right;white-space:nowrap;padding-left:.5rem}
-#leaderboard .person{font-size:.96rem;overflow-wrap:anywhere}
+#leaderboard .person{display:inline-flex;align-items:center;gap:.62rem;font-size:.96rem;overflow-wrap:anywhere}
+#leaderboard img{width:1.9rem;height:1.9rem;object-fit:cover;border-radius:50%;flex:none}
 .join-link:hover{text-decoration:underline;text-underline-offset:.2em}
+@media(max-width:370px){
+  #leaderboard tr>:first-child{padding-right:.55rem}
+  #leaderboard th:last-child{white-space:normal;width:3.75rem;line-height:1.2}
+  #leaderboard .person{gap:.45rem}
+}
 .credit-fallback{color:var(--ink);font:400 1.28rem/1.45 var(--serif);max-width:35em}
 #people:not(:empty)~.credit-actions{margin-top:1.55rem}
