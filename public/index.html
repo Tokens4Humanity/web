@@ -13,8 +13,8 @@
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="globe.svg?v=2">
   <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=11">
-  <script defer src="page.js?v=10"></script>
+  <link rel="stylesheet" href="style.css?v=12">
+  <script defer src="page.js?v=11"></script>
 </head>
 <body id="top">
 <a class="skip" href="#idea">Skip to the manifesto</a>
@@ -56,9 +56,19 @@
       </div>
     </div>
     <div class="credits">
-      <div id="people" role="group" aria-label="Latest merged pull requests"></div>
+      <div id="people" role="group" aria-label="Contributor spotlight"></div>
       <p class="credit-fallback">Have a merged pull request? Join with your GitHub account to feature your work here.</p>
-      <a class="join-link" href="/join">Join the community →</a>
+      <div class="credit-actions">
+        <a class="join-link" href="/join">Join the community →</a>
+        <button type="button" aria-expanded="false" aria-controls="leaderboard" hidden>Leaderboard</button>
+      </div>
+      <div id="leaderboard" hidden>
+        <p>Your fifth merged PR pins you to the first page for a week. Your tenth earns a permanent star.</p>
+        <table aria-label="Contributor leaderboard">
+          <thead><tr><th scope="col">Rank</th><th scope="col">Contributor</th><th scope="col">Merged PRs</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
       <noscript><p class="credit-fallback"><a href="https://github.com/Tokens4Humanity/project-giza/blob/main/CONTRIBUTORS.md">Project Giza credits</a> · <a href="https://github.com/Tokens4Humanity/geowatch/blob/main/CONTRIBUTORS.md">Geowatch credits</a> · <a href="https://github.com/Tokens4Humanity/babel/graphs/contributors">Babel credits</a> · <a href="https://github.com/Tokens4Humanity/taxdaq/graphs/contributors">TAXDAQ credits</a> · <a href="https://github.com/Tokens4Humanity/livewar/graphs/contributors">LiveWar credits</a> · <a href="https://github.com/Tokens4Humanity/via-appia/graphs/contributors">Via Appia credits</a> · <a href="https://github.com/Tokens4Humanity/byproduct/blob/main/CONTRIBUTORS.md">Byproduct credits</a> · <a href="https://github.com/Tokens4Humanity/pricecast/blob/main/CONTRIBUTORS.md">PriceCast credits</a></p></noscript>
     </div>
   </section>

@@ -24,6 +24,12 @@ function watchContributors() {
   const [back, next] = controls.querySelectorAll('button');
   const status = controls.querySelector('[role=status]');
   const size = 4;
+  const ranking = document.querySelector('#leaderboard');
+  const toggle = document.querySelector('[aria-controls="leaderboard"]');
+  toggle.addEventListener('click', () => {
+    ranking.hidden = !ranking.hidden;
+    toggle.setAttribute('aria-expanded', String(!ranking.hidden));
+  });
   let index = 0;
 
   function select(current) {
@@ -79,17 +85,27 @@ function watchContributors() {
       if (box.contains(document.activeElement)) box.focus({preventScroll:true});
       box.replaceChildren();
       fallback.hidden = rows.length > 0;
-      controls.hidden = rows.length <= size;
-      box.tabIndex = rows.length > size ? 0 : -1;
+      toggle.hidden = !rows.length;
+      ranking.querySelector('tbody').replaceChildren(...renderRanking(rows));
+      if (!rows.length) {
+        ranking.hidden = true;
+        toggle.setAttribute('aria-expanded','false');
+      }
+      // Never displace an active pin, even in a week with five or more.
+      const firstSize = Math.max(size, rows.filter(row => row.pinned).length);
+      controls.hidden = rows.length <= firstSize;
+      box.tabIndex = rows.length > firstSize ? 0 : -1;
       if (!rows.length) {
         index = 0;
         status.textContent = '';
         return;
       }
-      for (let start = 0; start < rows.length; start += size) {
+      for (let start = 0; start < rows.length;) {
+        const end = Math.min(rows.length, start + (start ? size : firstSize));
         const list = document.createElement('ul');
-        list.setAttribute('aria-label', 'Contributors ' + (start + 1) + ' to ' + Math.min(rows.length, start + size) + ' of ' + rows.length);
-        list.append(...rows.slice(start, start + size));
+        list.setAttribute('aria-label', 'Contributors ' + (start + 1) + ' to ' + end + ' of ' + rows.length);
+        list.append(...rows.slice(start, end).map(row => row.element));
+        start = end;
         box.append(list);
       }
       select(Math.min(index, box.childElementCount - 1));
@@ -124,6 +140,18 @@ function renderFaces(avatars) {
   return links;
 }
 
+function renderRanking(rows) {
+  let rank;
+  return [...rows].sort((a,b) => b.merged - a.merged).map(({profile,merged},index,sorted) => {
+    if (!index || merged !== sorted[index - 1].merged) rank = index + 1;
+    const row = document.createElement('tr');
+    row.insertCell().textContent = rank;
+    row.insertCell().append(profile.cloneNode(true));
+    row.insertCell().textContent = merged;
+    return row;
+  });
+}
+
 function renderRows(contributors) {
   const rows = [];
   for (const person of contributors) {
@@ -143,6 +171,16 @@ function renderRows(contributors) {
     profile.className = 'person';
     profile.title = '@' + login + ' on GitHub';
     profile.textContent = name || '@' + login;
+    const mergedCount = Number.isSafeInteger(person.merged) ? person.merged : 1;
+    if (mergedCount >= 10) {
+      const badge = document.createElement('span');
+      badge.className = 'pr-badge';
+      badge.setAttribute('role','img');
+      badge.setAttribute('aria-label','10 merged pull requests milestone');
+      badge.title = '10 merged pull requests milestone';
+      badge.textContent = '★ 10';
+      profile.append(badge);
+    }
     const link = document.createElement('a');
     const projectUrl = 'https://github.com/Tokens4Humanity/' + repo;
     link.href = projectUrl + '/pull/' + pr;
@@ -155,7 +193,7 @@ function renderRows(contributors) {
     note.textContent = summary;
     details.append(profile, ' · ', link, note);
     row.append(avatar, details);
-    rows.push(row);
+    rows.push({element:row, profile, merged:mergedCount, pinned:person.pinned === true});
   }
   return rows;
 }

@@ -87,3 +87,24 @@ test('a project webhook can only submit merges for its own repository',async()=>
   for(const id of [1,2,4]) await send(id,id+4)
   assert.equal((await get()).contributors.find(c=>c.id===3).repo,'babel')
 })
+
+test('delayed and repeated deliveries count once across projects without replacing the newest PR',async()=>{
+  const {send,get}=fixture()
+  for (const id of [2,3,4]) await send(id,id)
+  const now = Math.floor(Date.now()/1000)-10
+  await send(1,10,{time:now})
+  for (const number of [5,6,7,8,9,11,12,13,14]) {
+    const opts={time:now-number,repo:{name:'two'}}
+    assert.deepEqual(await (await send(1,number,opts)).json(),{changed:true})
+    assert.deepEqual(await (await send(1,number,opts)).json(),{changed:false})
+  }
+  const {contributors}=await get()
+  assert.equal(contributors.length,4)
+  assert.equal(contributors[0].merged,10)
+  assert.equal(contributors[0].pinned,true)
+  assert.equal(contributors[0].pr,10)
+  assert.equal(contributors[0].repo,'one')
+  assert.equal(contributors[0].history,undefined)
+  await send(1,13,{action:'edited',pr:{body:'- [X] Keep me off the Tokens4Humanity homepage.'}})
+  assert.deepEqual((await get()).contributors,[])
+})

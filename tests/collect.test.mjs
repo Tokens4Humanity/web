@@ -19,7 +19,10 @@ test('latest accepted PR per author across pages and projects, ordered by merge 
   })
   assert.deepEqual(data.people.map(p=>[p.id,p.repo,p.pr,p.subject]),[[4,'one',1,'Add daily charts 1'],[2,'two',201,'Add daily charts 201']])
   assert.deepEqual(data.projects,['one','two'])
-  assert.deepEqual(data.people[1].history,{first:new Date(3000).toISOString(),count:97,projects:['one','two']})
+  const {merges,...stats} = data.people[1].history
+  assert.equal(Object.keys(merges).length,97)
+  assert.equal(merges[201],150000)
+  assert.deepEqual(stats,{first:new Date(3000).toISOString(),count:97,projects:['one','two']})
 })
 test('failed or incomplete scans never produce an empty replacement',async()=>{
   await assert.rejects(collect(async()=>[]))
@@ -49,4 +52,28 @@ test('equal merge times use a stable PR id, independent of discovery order', asy
       path.includes('/a/') ? [pr(1,user(1),9)] : [pr(2,user(1),9),pr(3,user(2),9)])
     assert.deepEqual(data.people.map(p=>p.pr),[3,2])
   }
+})
+
+test('the fifth distinct merge starts one week of priority, independent of scan order and subsequent merges',async()=>{
+  const {visible}=await import('../worker/join.mjs')
+  const fifth = 5000, week = 7*86400000
+  const domain=[1,2,3,4,5,6,7]
+  const db={prepare:()=>({bind:()=>({all:async()=>({results:domain.map(github_id=>({github_id,spotlight:github_id===7?0:1}))})})})}
+  const scan=await collect(async path=>{
+    if(path.startsWith('/orgs/')) return [{name:'two'},{name:'one'}]
+    if(path.includes('/one/')) return [1,2,3,4].map(n=>pr(n,user(1)))
+    return [pr(6,user(1),86401),pr(5,user(1)),pr(5,user(1)),
+      ...[2,3,4,5,6,7,8].map(n=>pr(n+10,user(n),90000+n))]
+  })
+  const at=t=>visible(db,scan.people,t)
+  const active=await at(fifth+week-1)
+  assert.deepEqual(active.contributors.map(p=>p.id),[1,6,5,4,3,2])
+  assert.deepEqual(active.avatars,[{id:8,login:'person8'}])
+  assert.equal(active.contributors[0].merged,6)
+  assert.equal(active.contributors[0].pr,6)
+  assert.equal(active.contributors[0].pinned,true)
+  assert.equal((await at(fifth)).contributors[0].pinned,true)
+  const expired=await at(fifth+week)
+  assert.deepEqual(expired.contributors.map(p=>p.id),[6,5,4,3,2,1])
+  assert.ok(expired.contributors.every(p=>!p.pinned))
 })
