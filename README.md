@@ -58,4 +58,4 @@ wrangler deploy --config wrangler.production.jsonc
 
 ## Assets
 
-The wordmark and globe are Tokens4Humanity brand assets. The portrait, Nile scene and six project illustrations were created for this manifesto. The GitHub and X icons come from [Simple Icons](https://simpleicons.org/). License files for DM Sans, Newsreader and Source Serif 4 are included alongside the fonts in `public/`.
+The wordmark and globe are Tokens4Humanity brand assets. The portrait, Nile scene and project illustrations were created for this manifesto. The GitHub and X icons come from [Simple Icons](https://simpleicons.org/). License files for DM Sans, Newsreader and Source Serif 4 are included alongside the fonts in `public/`.
