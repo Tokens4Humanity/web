@@ -1,4 +1,5 @@
-import {join,visible} from './join.mjs'
+import {join,visible,json} from './join.mjs'
+import {datasets} from './datasets.mjs'
 import {incoming,applyCredit} from './github.mjs'
 import {build} from './collect.mjs'
 
@@ -67,6 +68,10 @@ export async function publish(data, env) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname
+    if (path === '/api/datasets' || path.startsWith('/api/datasets/')) {
+      try { return await datasets(request,env) }
+      catch { return json({error:'Dataset access is temporarily unavailable.'},503) }
+    }
     if (path === '/api/join' || path.startsWith('/api/join/')) {
       try { return await join(request,env) }
       catch { return Response.json({error:'Please try again.'},{status:503,headers:{'Cache-Control':'no-store'}}) }

@@ -1,4 +1,7 @@
+import {Select} from './select.js'
+
 const el=id=>document.getElementById(id)
+const email=new Select(el('email'))
 const signinError=location.search.includes('error=')
 history.replaceState(null,'','/join')
 function show(id){
@@ -35,7 +38,7 @@ function done(title,detail){
 }
 el('logout').onclick=run(async()=>{await request('/signout',{});location.replace('/join')})
 el('signup').onsubmit=run(async()=>{
-  const result=await request('',{selected:el('email').selectedIndex,subscribe:el('subscribe').checked,
+  const result=await request('',{selected:email.index,subscribe:el('subscribe').checked,
     spotlight:el('spot').checked})
   done('You’re subscribed.',result.spotlight?'Your latest eligible merged pull request can appear on the homepage. Previous requests to stay off the homepage still apply.':'Your profile will stay out of the homepage spotlight. You can change this here anytime.')
 })
@@ -44,8 +47,7 @@ run(async()=>{
   const user=await request()
   if(!user.signedIn)return
   el('handle').textContent='@'+user.login
-  for(const email of user.emails)el('email').add(new Option(email))
-  el('email').selectedIndex=Math.max(0,user.selected)
+  email.set(user.emails,user.selected)
   el('signup').hidden=!user.emails.length
   el('noemail').hidden=!!user.emails.length
   if(user.member){

@@ -48,6 +48,17 @@ The private D1 table `community_members` stores a row only after explicit subscr
 
 Maintainers can suppress credit or correct names with `hidden` and `display_name` in `credit_preferences`, or edit the summary by merge SHA in `summaries`. Run the contributor refresh after manual editorial changes.
 
+## Dataset access
+
+[Datasets](https://tokens4humanity.com/datasets) uses the existing GitHub app and D1 database. A contributor chooses a verified GitHub address, provides a Hugging Face username and describes the work. We check the signed-in GitHub ID against the merged project history. A missing match still allows a request. The history can miss recent merges, excluded projects and hidden profiles. Requests never subscribe anyone, publish an email or change the spotlight.
+
+The owner signs in on the same page and chooses **Review requests**. Verify that the applicant controls the supplied Hugging Face username. Select **Approve** and **Grant access** to put that account on the [3DAir gate](https://huggingface.co/docs/hub/datasets-gated) immediately. The Worker sends only the stored username to Hugging Face. It never changes visibility, invites organization members or emails an applicant. A private dataset can still require separate permission to see the repository. The owner manages that and any revocation on Hugging Face.
+
+- `dataset_requests` stores one private application per GitHub ID and dataset. Pending requests can be withdrawn. `dataset_review` adds current contribution evidence. Keep D1 exports and applicant information out of public issues.
+- Set `DATASET_REVIEWER_ID` to the owner’s numeric GitHub ID as a string in the production Worker variables. Set `HF_3DAIR_GATE_TOKEN` as an encrypted Worker secret. Use a fine-grained token limited to `datasets/tokens4humanity/3DAir` with write permissions for the gate. Keep it off clients and out of Git. A missing reviewer ID disables review. An unreachable or changed gate disables grants.
+- After an interrupted grant wait 30 seconds, then use **Check grant**. This checks the accepted list without granting twice. A decline affects the local request only. Manage previously granted access in the Hub settings.
+- Verify with `node --test`. The [request tests](tests/datasets.test.mjs) use local SQLite and simulated GitHub and Hugging Face responses. In production the reviewer can check connectivity without granting access to a test user.
+
 ## Deployment
 
 Deployments are manual. The Worker serves the static files in `public/` and the contributor API. Copy `wrangler.jsonc` to the ignored `wrangler.production.jsonc` and replace the placeholder with the ID of the existing `tokens4humanity-web` D1 database. Keep the same random `CONTRIBUTOR_SYNC_KEY` in the Worker and GitHub Actions secret stores. Never put it in a file or a commit. Use the Cloudflare account that owns the domain.
@@ -55,9 +66,9 @@ Deployments are manual. The Worker serves the static files in `public/` and the 
 ```sh
 wrangler deploy --dry-run --config wrangler.production.jsonc
 wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc
-wrangler deploy --config wrangler.production.jsonc
+wrangler deploy --keep-vars --config wrangler.production.jsonc
 ```
 
 ## Assets
 
-The wordmark and globe are Tokens4Humanity brand assets. The portrait, Nile scene and project illustrations were created for this manifesto. The GitHub and X icons come from [Simple Icons](https://simpleicons.org/). License files for DM Sans, Newsreader and Source Serif 4 are included alongside the fonts in `public/`.
+The aircraft image shows an A220 in the [3DAir Aircraft Lab](https://github.com/Tokens4Humanity/3DAir). See the [aircraft credits](https://github.com/Tokens4Humanity/3DAir/blob/main/docs/AIRCRAFT-RIGHTS.md). The wordmark and globe are Tokens4Humanity brand assets. The portrait, Nile scene and project illustrations were created for this manifesto. The GitHub and X icons come from [Simple Icons](https://simpleicons.org/). License files for DM Sans, Newsreader and Source Serif 4 are included alongside the fonts in `public/`.

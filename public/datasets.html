@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datasets — Tokens4Humanity</title>
+  <meta name="description" content="Explore the 3DAir aircraft collection and request access to the editable Blender files on Hugging Face.">
+  <link rel="canonical" href="https://tokens4humanity.com/datasets">
+  <meta name="theme-color" content="#faf9f5">
+  <meta property="og:title" content="Datasets — Tokens4Humanity">
+  <meta property="og:description" content="Explore the 3DAir aircraft collection and request access to the editable Blender files.">
+  <meta property="og:image" content="https://tokens4humanity.com/3dair.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="/globe.svg?v=2">
+  <link rel="preload" href="/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=14">
+  <link rel="stylesheet" href="/join.css?v=4">
+  <link rel="stylesheet" href="/datasets.css?v=1">
+  <script type="module" src="/datasets.js?v=1"></script>
+</head>
+<body id="top">
+<a class="skip" href="#access">Skip to access request</a>
+<header class="wrap">
+  <a class="brand" href="/" aria-label="Tokens4Humanity home"><span class="globe" aria-hidden="true"></span><span class="wordmark"><img src="/wordmark.webp" width="1016" height="435" alt="Tokens4Humanity"></span></a>
+  <nav aria-label="Main">
+    <a href="/">Manifesto</a>
+    <a href="/#projects">Projects</a>
+    <a href="/#contribute">Contribute</a>
+    <a class="button" href="https://github.com/Tokens4Humanity"><img src="/github.svg" alt="" width="19" height="19">GitHub</a>
+  </nav>
+</header>
+<main id="membership" class="wrap">
+  <div class="invitation">
+    <h1>Datasets</h1>
+    <p class="deck">3DAir aircraft library</p>
+    <img class="aircraft" src="/3dair.jpg" width="1370" height="657" alt="A Delta Airbus A220 with landing gear extended in 3DAir’s Aircraft Lab.">
+    <p class="description">Explore 185 editable Blender scenes across 104 aircraft types. The full collection is 2.35 GB.</p>
+    <p class="browse"><a href="https://github.com/Tokens4Humanity/3DAir">3DAir on GitHub</a> <a href="https://github.com/Tokens4Humanity/3DAir/blob/main/docs/STORAGE.md">What’s included</a></p>
+  </div>
+  <div class="membership" id="access">
+    <section id="intro">
+      <h2>Request access</h2>
+      <p>The web fleet is available on GitHub. To work with the editable files on Hugging Face, send a private request to Tokens4Humanity.</p>
+      <a class="button" href="/api/join/start?return=datasets"><img src="/github.svg" width="20" height="20" alt="">Continue with GitHub</a>
+      <p class="fine">Sign in to apply or check your request. We check for merged contributions and review every application individually.</p>
+      <noscript>Enable JavaScript to send a request.</noscript>
+    </section>
+    <section id="account" hidden>
+      <h2 id="heading" tabindex="-1">Request access</h2>
+      <p class="identity"><strong id="handle"></strong> · <button class="link" id="logout">Sign out</button></p>
+      <button class="link" id="review" hidden>Review requests</button>
+      <div id="requests" hidden></div>
+      <form id="request" method="post" autocomplete="off">
+        <p id="credit"></p>
+        <label for="email">Verified GitHub email</label>
+        <div class="select"><input id="email" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" required></div>
+        <label for="username">Hugging Face username</label>
+        <input id="username" type="text" required minlength="2" maxlength="42" autocapitalize="off" spellcheck="false" placeholder="Your username, without @">
+        <label for="purpose">What would you like to work on?</label>
+        <textarea required id="purpose" maxlength="400" rows="3" placeholder="Tell us about your test or contribution."></textarea>
+        <label class="choice"><input id="terms" type="checkbox" required><span>I’ve read the <a href="https://github.com/Tokens4Humanity/3DAir/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">contributor handbook</a> and agree to the <a href="https://github.com/Tokens4Humanity/3DAir/blob/main/BLENDER-LICENSE.md" target="_blank" rel="noopener noreferrer">private Blender file terms</a>.</span></label>
+        <button id="submit" class="button">Send private request</button>
+        <p class="fine">Only reviewers see your application. We save your GitHub ID, contact details, planned use and contribution check. Applying won’t subscribe you to emails.</p>
+      </form>
+      <p id="noemail" hidden>Add a <a href="https://github.com/settings/emails">verified email on GitHub</a>, then sign in again.</p>
+      <div id="result" hidden>
+        <p id="message"></p>
+        <a id="library" class="button" href="https://huggingface.co/datasets/tokens4humanity/3DAir" hidden>Open Hugging Face</a>
+        <button class="link" id="withdraw" hidden>Withdraw request</button>
+        <div id="confirm" hidden>
+          <p>Remove your pending request and its contact details?</p>
+          <button class="button" id="remove">Withdraw request</button>
+          <button class="link cancel" id="keep">Keep request</button>
+        </div>
+      </div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+  </div>
+</main>
+<footer class="wrap">
+  <a class="brand" href="/" aria-label="Tokens4Humanity home"><span class="globe" aria-hidden="true"></span><span class="wordmark"><img src="/wordmark.webp" width="1016" height="435" alt="Tokens4Humanity"></span></a>
+  <nav aria-label="Footer"><a href="https://x.com/Tokens4H">@Tokens4H</a><a href="/#contribute">How to contribute</a></nav>
+</footer>
+</body>
+</html>

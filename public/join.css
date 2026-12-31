@@ -10,9 +10,17 @@
 .link{border:0;background:none;font:inherit;cursor:pointer;padding:0}
 .membership .fine{font:400 .94rem/1.5 DM,sans-serif;color:var(--muted);margin-top:.85rem}
 #policy{border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.55rem}
-select{font:inherit;width:100%;margin-top:.4rem;border:1px solid #98948b;border-radius:.5rem;padding:.65rem;background:white;color:var(--ink)}
-label[for=email]{font-weight:600;padding:0}
-select+.choice{margin-top:1.35rem}
+.select{position:relative}
+.select:after{content:'';position:absolute;pointer-events:none;right:1.2rem;top:calc(50% - .2rem);width:.44rem;height:.44rem;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.select input,.membership input[type=text],.membership textarea{font:inherit;width:100%;margin-top:.4rem;border:1px solid #98948b;border-radius:.5rem;padding:.65rem;background:white;color:var(--ink)}
+.membership .select input{padding-right:2.7rem;text-overflow:ellipsis}
+.select [role=listbox]{position:absolute;top:calc(100% + .35rem);z-index:3;background:white;border-radius:.55rem;border:1px solid #b1aa9d;width:100%;padding:.28rem;box-shadow:0 7px 23px #2923141c;max-height:14rem;overflow:auto}
+.select [role=listbox] div{padding:.52rem .65rem;overflow-wrap:anywhere;border-radius:.35rem}
+.select [role=option]{cursor:pointer}
+.select [role=option].active,.select [role=option]:hover{background:#f2eee6}
+.select [aria-selected=true]{font-weight:600;color:var(--accent)}
+.membership label[for]{font-weight:600;padding:0}
+.select+.choice{margin-top:1.35rem}
 .choice{cursor:pointer;display:flex;gap:.6rem;align-items:flex-start;font-size:1rem}
 .choice+.choice{margin-top:.9rem}
 input[type=checkbox]{flex:none;width:1.12rem;height:1.12rem;accent-color:var(--accent);margin:.21rem 0 0}

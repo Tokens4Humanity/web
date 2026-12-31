@@ -1,11 +1,11 @@
-const site = 'https://tokens4humanity.com'
+export const site = 'https://tokens4humanity.com'
 const callback = site + '/api/join/callback'
 const utf = new TextEncoder()
 const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 const decode = s => Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')), c=>c.charCodeAt(0))
 const random = () => b64(crypto.getRandomValues(new Uint8Array(32)))
 const responseHeaders = {'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}
-function json(data,status=200,extra={}) {
+export function json(data,status=200,extra={}) {
   return Response.json(data,{status,headers:{...responseHeaders,...extra}})
 }
 function redirect(location,cookie) {
@@ -23,7 +23,7 @@ async function seal(env,data) {
   const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(env),payload)
   return cookie(b64(iv)+'.'+b64(sealed))
 }
-async function session(request,env) {
+export async function session(request,env) {
   try {
     const raw=request.headers.get('cookie')?.match(/(?:^|; *)__Host-community=([^;]+)/)?.[1]
     if(!raw) return null
@@ -50,8 +50,8 @@ async function identify(env,code,verifier) {
   const [user,list]=await Promise.all(['user','user/emails?per_page=100'].map(path=>github('https://api.github.com/'+path,{headers})))
   if(!Number.isSafeInteger(user.id)||user.id<=0||user.type!=='User'||!/^[-a-z0-9]{1,39}$/i.test(user.login)) throw Error('Account unavailable')
   const emails=list.filter(e=>e.verified===true && /^[^\s@]+@[^\s@]+$/.test(e.email) && !/@(?:users\.)?noreply\.github\.com$/i.test(e.email) && e.email.length<=254)
-    .sort((a,b)=>Number(b.primary)-Number(a.primary)).slice(0,5).map(e=>e.email)
-  return {id:user.id,login:user.login,emails}
+    .sort((a,b)=>Number(b.primary===true)-Number(a.primary===true)).slice(0,5).map(e=>e.email)
+  return {id:user.id,login:user.login,emails,formKey:random()}
 }
 // The first page of the homepage spotlight should always have four people.
 const spotlightMinimum = 4
@@ -96,16 +96,19 @@ export async function join(request,env) {
     const state=random(), verifier=random()
     const params=new URLSearchParams({client_id:env.JOIN_CLIENT_ID,redirect_uri:callback,state,
       code_challenge:b64(await crypto.subtle.digest('SHA-256',utf.encode(verifier))),code_challenge_method:'S256'})
-    return redirect('https://github.com/login/oauth/authorize?'+params,await seal(env,{state,verifier}))
+    // The only optional return destination is a first-party page, sealed with OAuth state.
+    const datasets=url.searchParams.get('return')==='datasets'
+    return redirect('https://github.com/login/oauth/authorize?'+params,await seal(env,{state,verifier,datasets}))
   }
   const who=await session(request,env)
   if(path==='/callback' && get) {
+    const destination=who?.datasets?'/datasets':'/join'
     const code=url.searchParams.get('code')
-    if(!code||!who?.state||url.searchParams.get('state')!==who.state) return redirect('/join?error=signin',cookie())
+    if(!code||!who?.state||url.searchParams.get('state')!==who.state) return redirect(destination+'?error=signin',cookie())
     try {
       const account=await identify(env,code,who.verifier)
-      return redirect('/join',await seal(env,account))
-    } catch {return redirect('/join?error=signin',cookie())}
+      return redirect(destination,await seal(env,account))
+    } catch {return redirect(destination+'?error=signin',cookie())}
   }
   if(path==='' && get) {
     if(!who?.id) return json({signedIn:false})
