@@ -128,8 +128,8 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
 .credit-project{font-size:.92rem;color:var(--accent)}
 .credit-project:hover,.person:hover,.credit-fallback a:hover{text-decoration:underline;text-underline-offset:.2em}
 .credit-controls:not([hidden]){display:flex;gap:.55rem;margin-top:1.2rem}
-:is(.credit-controls,.project-controls) button{display:grid;place-items:center;width:2.6rem;height:2.6rem;background:none;border:1px solid var(--line);border-radius:50%;color:var(--ink);cursor:pointer}
-:is(.credit-controls,.project-controls) svg{width:1.28rem;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+:is(.credit-controls,.project-controls) button{touch-action:manipulation;display:grid;place-items:center;width:2.6rem;height:2.6rem;background:none;border:1px solid var(--line);border-radius:50%;color:var(--ink);cursor:pointer}
+:is(.credit-controls,.project-controls) svg{pointer-events:none;width:1.28rem;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 :is(.credit-controls,.project-controls) button[aria-disabled=true]{opacity:.38;cursor:default}
 :is(.credit-controls,.project-controls) button[aria-disabled=false]:hover{border-color:var(--accent);color:var(--accent)}
 :is(.credit-controls,.project-controls) button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -186,9 +186,13 @@ footer nav a{display:flex;align-items:center;gap:.35rem;min-height:2.75rem}
 .project .detail {display:flex;flex-direction:column;flex:1}
 .project h3 {margin:0;font:500 1.95rem/1.05 var(--serif);letter-spacing:-.03em}
 #projects .project a {text-decoration:none}
-#projects h3 a {color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:1rem;position:relative;z-index:1}
-#projects h3 a:hover {color:var(--accent)}
-.project h3 img {opacity:.68;position:relative;top:-.1em}
+.project-name {display:flex;align-items:center;gap:.55rem;min-height:2.5rem}
+.project-tag {font:550 .77rem/1.4 DM,sans-serif;color:#963c20;background:#f9e9df;border-radius:1rem;padding:.18rem .55rem}
+.project .repo {position:relative;z-index:1;display:grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;margin-left:auto;border:1px solid var(--line);border-radius:.55rem;touch-action:manipulation}
+.repo img {opacity:.76}
+.project .repo:is(:hover,:focus-visible) {background:var(--paper);border-color:var(--accent)}
+.repo:is(:hover,:focus-visible) img {opacity:1}
+#propose-project {border-style:dashed}
 .project p {font:400 1.035rem/1.46 DM,sans-serif;letter-spacing:-.01em;color:#484640;margin-top:.54rem;margin-bottom:1.05rem;text-wrap:pretty}
 #projects .explore {display:flex;align-items:center;gap:.45rem;margin-top:auto;font:550 .96rem/1.4 DM,sans-serif;color:var(--accent);letter-spacing:-.01em}
 .explore svg {width:.95em;height:.95em;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .18s}
