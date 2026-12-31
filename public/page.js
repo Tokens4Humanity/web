@@ -169,11 +169,9 @@ function milestone(count) {
 }
 
 function renderRanking(rows) {
-  let rank;
-  return [...rows].sort((a,b) => b.merged - a.merged).map(({id,profile,merged},index,sorted) => {
-    if (!index || merged !== sorted[index - 1].merged) rank = index + 1;
+  return [...rows].sort((a,b) => b.merged - a.merged).map(({id,profile,merged},index) => {
     const row = document.createElement('tr');
-    row.insertCell().textContent = rank;
+    row.insertCell().textContent = index + 1;
     const link = profile.cloneNode(true);
     const label = document.createElement('span');
     label.append(...link.childNodes);
