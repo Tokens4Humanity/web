@@ -5,29 +5,41 @@ import {readFileSync} from 'node:fs'
 const assets = new URL('../public/', import.meta.url)
 const html = readFileSync(new URL('index.html', assets), 'utf8')
 const projects = html.split('<section id="projects"')[1].split('</section>')[0]
+const cards = projects.split('<div class="project" id="').slice(1)
+const sites = {
+  'project-giza': 'https://giza.ac/',
+  livewar: 'https://livewar.org/',
+  geowatch: 'https://geowatch.cc/',
+  taxdaq: 'https://taxdaq.org/',
+  babel: 'https://babel.ac/',
+  'via-appia': null,
+  byproduct: 'https://byproduct.io/',
+  pricecast: null,
+  '3dair': 'https://3dair.org/',
+}
 
-test('all projects have static links and local artwork before carousel setup', () => {
-  const cards = projects.split('<div class="project" id="').slice(1)
-  const ids = new Set()
-  for (const card of cards) {
+test('project cards open official sites or fall back to their own repositories', () => {
+  assert.deepEqual(cards.slice(0, -1).map(card => card.split('"')[0]).sort(), Object.keys(sites).sort())
+  for (const card of cards.slice(0, -1)) {
     const id = card.split('"')[0]
-    assert.ok(!ids.has(id), 'Duplicate project ' + id)
-    ids.add(id)
-    assert.ok(card.includes('href="https://github.com/Tokens4Humanity/' + id + '"'))
-    assert.match(card, /class="explore" href="https:\/\//)
-    if (id === 'project-giza') assert.ok(card.includes('class="explore" href="https://giza.ac/"'))
-    const image = card.match(/class="drawing" src="([^"]+)"/)[1]
-    assert.equal(readFileSync(new URL(image, assets)).toString('ascii', 8, 12), 'WEBP')
-  }
-  for (const id of ['project-giza', 'geowatch', 'livewar', 'taxdaq', 'babel', 'via-appia', 'byproduct', 'pricecast']) {
-    assert.ok(ids.has(id), 'Missing project ' + id)
+    const repo = 'https://github.com/Tokens4Humanity/' + (id === '3dair' ? '3DAir' : id)
+    assert.ok(card.includes('class="explore" href="' + (sites[id] || repo) + '"'), id)
+    assert.ok(card.includes('class="repo" href="' + repo + '"'), id)
+    assert.equal(card.match(/<a /g).length, 2)
   }
 })
 
-test('the last column links to the carton breakdown and grocery forecast', () => {
-  const cards = projects.split('<div class="project" id="').slice(-2)
-  assert.ok(cards[0].startsWith('byproduct"'))
-  assert.ok(cards[0].includes('class="explore" href="https://byproduct.io/check/carton"'))
-  assert.ok(cards[1].startsWith('pricecast"'))
-  assert.ok(cards[1].includes('class="explore" href="https://github.com/Tokens4Humanity/pricecast#five-foods-in-são-paulo-brazil"'))
+test('the last column pairs experimental 3DAir with a link to community ideas', () => {
+  assert.equal(cards.length % 2, 0)
+  assert.ok(cards.at(-2).startsWith('3dair"'))
+  assert.match(cards.at(-2), /class="project-tag">Experimental</)
+  assert.equal(cards.at(-1).match(/<a /g).length, 1)
+  assert.ok(cards.at(-1).includes('class="explore" href="https://github.com/orgs/Tokens4Humanity/discussions/categories/ideas"'))
+})
+
+test('every card has local artwork before carousel setup', () => {
+  for (const card of cards) {
+    const image = card.match(/class="drawing" src="([^"]+)"/)[1]
+    assert.equal(readFileSync(new URL(image, assets)).toString('ascii', 8, 12), 'WEBP')
+  }
 })

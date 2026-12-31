@@ -13,6 +13,27 @@ addEventListener('resize', highlight);
 addEventListener('load', highlight);
 highlight();
 
+// Count quick presses from the last requested slide while smooth scrolling catches up.
+// A swipe or trackpad gesture hands control straight back to the visible slide.
+function carouselSteps(scroller) {
+  let pending = null;
+  const reset = () => { pending = null; };
+  scroller.addEventListener('pointerdown', reset);
+  scroller.addEventListener('wheel', reset, {passive:true});
+  return {
+    reset,
+    reached(index) {
+      if (pending === index) reset();
+    },
+    step(index, delta, last) {
+      const target = (pending ?? index) + delta;
+      if (target < 0 || target > last) return null;
+      pending = target === index ? null : target;
+      return target;
+    }
+  };
+}
+
 function watchContributors() {
   const box = document.querySelector('#people');
   const faces = document.querySelector('.github-faces');
@@ -30,18 +51,22 @@ function watchContributors() {
     ranking.hidden = !ranking.hidden;
     toggle.setAttribute('aria-expanded', String(!ranking.hidden));
   });
+  const steps = carouselSteps(box);
   let index = 0;
 
   function select(current) {
     index = current;
+    steps.reached(index);
     back.setAttribute('aria-disabled', String(index === 0));
     next.setAttribute('aria-disabled', String(index === box.childElementCount - 1));
     for (const list of box.children) list.inert = list !== box.children[index];
     status.textContent = box.children[index].getAttribute('aria-label');
   }
   function move(delta) {
-    const target = box.children[index + delta];
-    if (target) box.scrollTo({left:target.offsetLeft - box.firstElementChild.offsetLeft});
+    const slide = steps.step(index, delta, box.childElementCount - 1);
+    if (slide === null) return;
+    const target = box.children[slide];
+    box.scrollTo({left:target.offsetLeft - box.firstElementChild.offsetLeft});
   }
   back.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
@@ -83,6 +108,7 @@ function watchContributors() {
       faces.hidden = !faces.childElementCount;
       if (focused) [...faces.children].find(a => a.href === focused)?.focus();
       if (box.contains(document.activeElement)) box.focus({preventScroll:true});
+      steps.reset();
       box.replaceChildren();
       fallback.hidden = rows.length > 0;
       toggle.hidden = !rows.length;
@@ -117,8 +143,8 @@ function watchContributors() {
   document.addEventListener('visibilitychange', refresh);
 }
 
-const projectNames = new Map(Array.from(document.querySelectorAll('#projects h3 a'),
-  link => [link.href, link.textContent]));
+const projectNames = new Map(Array.from(document.querySelectorAll('#projects .repo'),
+  link => [link.href.toLowerCase(), link.parentElement.querySelector('h3').textContent]));
 
 function renderFaces(avatars) {
   const links = [];
@@ -201,7 +227,7 @@ function renderRows(contributors) {
     const link = document.createElement('a');
     const projectUrl = 'https://github.com/Tokens4Humanity/' + repo;
     link.href = projectUrl + '/pull/' + pr;
-    link.textContent = projectNames.get(projectUrl) || repo;
+    link.textContent = projectNames.get(projectUrl.toLowerCase()) || repo;
     const merged = new Date(date).toLocaleDateString('en', {dateStyle:'medium',timeZone:'UTC'});
     link.title = 'Pull request #' + pr + ' by @' + login + ', merged ' + merged;
     link.setAttribute('aria-label',link.textContent + ' ' + link.title);
@@ -229,9 +255,11 @@ function setupProjects() {
 
   // Native snapping keeps touch and trackpad gestures in sync with the arrows.
   const columns = cards.filter((_, i) => i % 2 === 0);
+  const steps = carouselSteps(list);
   let index = 0, visible = 0, step = 0;
   function select(column) {
     index = column;
+    steps.reached(index);
     const shown = cards.slice(index * 2, (index + visible) * 2);
     back.setAttribute('aria-disabled', String(index === 0));
     next.setAttribute('aria-disabled', String(index + visible >= columns.length));
@@ -239,12 +267,13 @@ function setupProjects() {
     status.textContent = 'Showing ' + shown.map(card => card.querySelector('h3').textContent).join(', ');
   }
   function move(delta) {
-    const target = index + delta;
-    if (target < 0 || target + visible > columns.length) return;
+    const target = steps.step(index, delta, columns.length - visible);
+    if (target === null) return;
     if (list.contains(document.activeElement)) (delta > 0 ? next : back).focus({preventScroll:true});
     list.scrollTo({left:step * target});
   }
   function layout() {
+    steps.reset();
     step = columns[1].offsetLeft - columns[0].offsetLeft;
     visible = columns.length - Math.round((list.scrollWidth - list.clientWidth) / step);
     controls.hidden = visible >= columns.length;
@@ -255,6 +284,7 @@ function setupProjects() {
   function revealHash() {
     const card = cards.findIndex(item => '#' + item.id === location.hash);
     if (card < 0) return;
+    steps.reset();
     select(Math.min(Math.floor(card / 2), columns.length - visible));
     list.scrollTo({left:index * step, behavior:'instant'});
   }
